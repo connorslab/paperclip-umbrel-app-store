@@ -16,6 +16,12 @@ DATUM defaults to `pool.paperclippool.xyz:28915` with its verified public key, p
 See each app’s instructions and `upstream.json` for provenance. Mining source/build wrappers are included under `images/`; upstream consensus and mining protocol code remain intact, with Paperclip presentation changes applied before gateway compilation. MIT attribution is preserved in `LICENSE` and `NOTICE.md`.
 
 
+## Wallet 0.10.2
+
+Install **Paperclip Wallet Beta** from this store, or use **App Store → Updates** for an existing installation. Choose the PaulsCode Knots (BLAKE2b) Companion or Kilombino Bitcoin Knots as Paperclip Wallet’s Bitcoin provider. Both support XBT and descriptor wallet RPC for Jars. Before an upgrade, stop the wallet and complete an Umbrel backup.
+
+Open **Jars → Pair a phone** to connect the mobile wallet. The host verifies its HTTPS certificate for the QR code, and also supports Tor pairing when an onion address is available.
+
 ## Wallet 0.9.0
 
 Ordinary single-input Ark sends allocate 1,056 sats without change or 1,584 sats

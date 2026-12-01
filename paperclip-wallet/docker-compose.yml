@@ -3,11 +3,12 @@
     "app_proxy": {
       "environment": {
         "APP_HOST": "paperclip-wallet_wallet_1",
-        "APP_PORT": "3000"
+        "APP_PORT": "3000",
+        "PROXY_AUTH_WHITELIST": "/api/v1/paired-jars/request"
       }
     },
     "wallet": {
-      "image": "ghcr.io/connorslab/paperclip-wallet-app:beta-42930294633@sha256:94df29f5c78a4e9319c0d2695831ce35ac0cb9e528092a898a1fc46028d2613b",
+      "image": "ghcr.io/connorslab/paperclip-wallet-app:v0.10.0-beta.2@sha256:f09c9f1884f98c5443f7c3d97f7364bc0b0eeb2308a571b644ef225e3629bc69",
       "user": "1000:1000",
       "restart": "unless-stopped",
       "stop_grace_period": "2m",
@@ -18,16 +19,85 @@
         "ALL"
       ],
       "volumes": [
-        "${APP_DATA_DIR}/data:/data"
+        "${APP_DATA_DIR}/data:/data",
+        "${APP_DATA_DIR}/jam-public:/run/paperclip-jam-public:ro"
       ],
       "environment": {
         "APP_PASSWORD": "${APP_PASSWORD}",
         "PAPERCLIP_XBT_MAINNET": "1",
-        "BARKD_UI_DEFAULT_ARK_SERVER": "https://ark.paperclippool.xyz",
-        "PAPERCLIP_NODE_RPC_URL": "http://${APP_BITCOIN_NODE_IP:-}:${APP_BITCOIN_RPC_PORT:-}",
+        "BARKD_UI_DEFAULT_ARK_SERVER": "https://ark.paperclip-xbt.xyz",
+        "BARKD_JARS_PAIRING_ONION": "${APP_HIDDEN_SERVICE:-}",
+        "BARKD_JARS_PAIRING_HTTPS_ORIGINS": "${APP_PAPERCLIP_JARS_PAIRING_HTTPS_ORIGINS:-}",
+        "BARKD_JARS_PAIRING_CA_PEM": "${APP_PAPERCLIP_JARS_PAIRING_CA_PEM:-}",
+        "BARKD_JOINBLAKET_URL": "https://localhost:28183",
+        "BARKD_JOINBLAKET_CA_FILE": "/run/paperclip-jam-public/cert.pem",
+        "PAPERCLIP_NODE_RPC_URL": "${APP_BITCOIN_NODE_IP:+${APP_BITCOIN_RPC_PORT:+http://${APP_BITCOIN_NODE_IP:-}:${APP_BITCOIN_RPC_PORT:-}}}",
         "PAPERCLIP_NODE_RPC_USER": "${APP_BITCOIN_RPC_USER:-}",
         "PAPERCLIP_NODE_RPC_PASSWORD": "${APP_BITCOIN_RPC_PASS:-}"
       }
+    },
+    "jam-rpc": {
+      "image": "ghcr.io/connorslab/paperclip-wallet-app:jam-v0.10.0-beta.2@sha256:3ae6f754b1f221a2cd778328e338eb04af66744f65fd758a284946c42e3d840d",
+      "user": "1000:1000",
+      "restart": "unless-stopped",
+      "stop_grace_period": "2m",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "entrypoint": [
+        "/opt/venv/bin/python",
+        "/usr/local/lib/jm-xbt/paperclip-rpc-entry.py"
+      ],
+      "environment": {
+        "PYTHONUNBUFFERED": "1",
+        "NODE_BITCOIN_IP": "${APP_BITCOIN_NODE_IP:-}",
+        "NODE_BITCOIN_PORT": "${APP_BITCOIN_RPC_PORT:-}",
+        "NODE_BITCOIN_USER": "${APP_BITCOIN_RPC_USER:-}",
+        "NODE_BITCOIN_PASS": "${APP_BITCOIN_RPC_PASS:-}"
+      },
+      "volumes": [
+        "${APP_DATA_DIR}/jam-rpc:/rpc-filter"
+      ]
+    },
+    "jam": {
+      "image": "ghcr.io/connorslab/paperclip-wallet-app:jam-v0.10.0-beta.2@sha256:3ae6f754b1f221a2cd778328e338eb04af66744f65fd758a284946c42e3d840d",
+      "user": "1000:1000",
+      "restart": "unless-stopped",
+      "stop_grace_period": "2m",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "depends_on": [
+        "wallet",
+        "jam-rpc"
+      ],
+      "network_mode": "service:wallet",
+      "entrypoint": [
+        "tini",
+        "-g",
+        "--",
+        "/opt/venv/bin/python",
+        "/usr/local/lib/paperclip/umbrel-jars-start.py"
+      ],
+      "environment": {
+        "JMWALLETD_HOST": "127.0.0.1",
+        "JM_XBT_RPC_FILTER": "external",
+        "BITCOIN_RPC_URL": "http://paperclip-wallet_jam-rpc_1:28187",
+        "BITCOIN_RPC_COOKIE": "/run/jm-xbt-rpc/client.cookie",
+        "PAPERCLIP_JAM_PUBLIC_CERT_FILE": "/run/paperclip-jam-public/cert.pem"
+      },
+      "volumes": [
+        "${APP_DATA_DIR}/jam:/data",
+        "${APP_DATA_DIR}/jam-rpc:/run/jm-xbt-rpc:ro",
+        "${APP_DATA_DIR}/jam-public:/run/paperclip-jam-public",
+        "${APP_DATA_DIR}/hooks/umbrel-jars-start.py:/usr/local/lib/paperclip/umbrel-jars-start.py:ro"
+      ]
     }
   }
 }

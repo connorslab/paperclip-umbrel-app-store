@@ -14,15 +14,25 @@ or recovery phrase. Existing credentials are preserved during an update.
 
 ## Connect your node
 
-New wallets default to `https://ark.paperclippool.xyz`. Custom server settings are
+New wallets default to `https://ark.paperclip-xbt.xyz`. Custom server settings are
 preserved. Choose an XBT/Blake2b-compatible node; a Bitcoin SHA-256 node cannot be
 used for this wallet.
 
-On StartOS, the **Node connection** action can reuse the installed Knots Blake2b
-companion's RPC connection and cookie. On Umbrel, **Use installed XBT node** uses
-the connection exported by a compatible installed node app. If your app does not
-provide that connection, select manual RPC setup. Provider compatibility depends
-on the node package; not every community-store combination has been tested.
+On StartOS, **Node connection** can reuse the installed Knots (BLAKE2b)
+companion. On Umbrel, this package uses the system’s Bitcoin provider selector.
+For Paperclip Wallet, select either **Knots (BLAKE2b) Companion** from PaulsCode
+or **Bitcoin Knots** from Kilombino. Jars requires an XBT chain and descriptor
+wallet RPC. The selected provider supplies its RPC connection automatically.
+[PaulsCode community store](https://github.com/paulscode/umbrel-store) ·
+[Kilombino community store](https://github.com/Kilombino/umbrel-store)
+
+Restoring an old
+wallet may require an archival node if Knots has already pruned blocks that
+the wallet needs to rescan.
+
+Select **Use installed XBT node** to
+use it for the main wallet as well. An existing main wallet keeps its saved
+connection. Manual RPC setup remains available in wallet settings.
 
 Use a synchronized transaction index, or configure the bundled private pruned-node
 adapter as described in `BUNDLED-PRUNED.md`. Keep RPC on the private service network
@@ -53,17 +63,97 @@ Existing manually configured wallets retain their maintenance settings.
 
 ## Backup and recovery
 
-Back up the complete app data volume, including the mnemonic, database,
-configuration, authentication token, and optional adapter data. Stop the wallet
-before a manual file backup. Seed-only recovery does not preserve all Ark state.
-Restore to a stopped service and preserve ownership (wallet uid/gid 1000).
-Never run two wallet instances from the same backup.
+Back up the complete app state, including keys, databases, configuration,
+authentication and payment history. Keep the main wallet and Jars recovery
+words separately. The main seed alone cannot recover all Ark state or the
+separate Jars wallet.
+
+On **Umbrel**, open **Settings → Backups** and confirm the Paperclip app is included.
+Keep all four directories together in the app-data directory.
+
+| Directory | Contents |
+| --- | --- |
+| `data/` | Main wallet keys, Ark state, wallet settings and authentication |
+| `jam/` | Encrypted Jars wallets, bond records, payment journal and private service keys |
+| `jam-rpc/` | Credentials used between Jars and its node RPC filter |
+| `jam-public/` | Public certificate the wallet uses to authenticate Jars |
+
+For a consistent Umbrel backup, stop the Paperclip app before choosing
+**Back up now** and keep it stopped until the backup completes. Umbrel backs up
+application files while apps are running by default. Its SQLite snapshot step
+applies to Umbrel's own databases. Keep these directories on the app's internal
+storage. Umbrel excludes external mounts from the normal backup.
+[Umbrel backup guide](https://umbrel.com/support/backups-and-recovery/backing-up-your-data) ·
+[umbrelOS snapshot implementation](https://github.com/getumbrel/umbrel/blob/a72dac249974d1603be9423d3cf6ac1a2d8f65f9/packages/umbreld/source/modules/backups/backups.ts#L645-L665)
+
+On **StartOS 0.4**, use the bundled Paperclip package's service backup to capture
+`main`, `jam`, `jam-rpc` and `jam-public` together. For a manual file copy on
+either host, stop every Paperclip service first. Restore into a stopped instance
+with the original file permissions and ownership, including wallet uid/gid 1000.
+Keep the original instance offline while verifying the restored instance.
+Unlock the main wallet and Jars, check
+the balances and bond records after sync, and reconcile any payment marked
+unknown against its existing transaction before sending again.
 
 The wallet generates its own keys; the Umbrel seed is not used as a wallet seed.
 An authentication mismatch after restoration stops startup rather than silently
 replacing the token. Do not downgrade a wallet with state newer binaries created.
 
+## Coordinated release
+
+The next major release targets iOS, Android (direct signed APK), Umbrel,
+StartOS, and signed Linux, macOS and Windows desktop packages together. The
+desktop packages use the same frontend and wallet backend as the host packages,
+including bundled Jam and mobile pairing. Native installation, signing,
+data-preserving upgrades and recovery are required release gates; desktop
+packages are not available yet. See [the release acceptance matrix](COORDINATED-RELEASE.md)
+for the shared source freeze, remaining feature gaps and publication sequence.
+
 ## Package development
+
+### Create and back up a Jars wallet
+
+Bundled JoinBlaket starts with Paperclip. Open **Jars** to create a wallet,
+or unlock one already on the host. Choose a name and a separate Jam password of at least 12 characters,
+review creation, then back up the recovery words. No funds move during setup.
+Paperclip verifies the Jam password again before displaying the words. Write them
+down privately and confirm the requested words; do not use a mobile or QR signer
+seed. These Jars have their own keys.
+
+If creation is interrupted, use **Check creation status** or find and unlock the
+same named wallet. A retry requires a fresh review with the same filename; the
+daemon refuses to overwrite an existing wallet. The browser keeps only the pending
+filename in session storage. This reminder is not a server backup or a durable
+cross-browser setup record. **Back up Jars wallet** remains available after unlock.
+
+Recovery words require owner authentication and a fresh Jam password check. They
+are cleared when their dialog closes, the page changes, the tab is hidden or the
+wallet locks. Phone pairings cannot create wallets or view recovery words. Also
+back up the complete host volumes: recovery words alone do not preserve all
+wallet history, payment recovery records, pairing records or configuration.
+
+### JoinBlaket connection
+
+Paperclip hosts the separate JoinBlaket/Jam wallet used by the **Jars** page.
+Its five jars are Jam's mixdepths. The page shows confirmed, pending, frozen
+and fidelity-bond funds separately. Existing Kilojoin recovery stays available.
+
+For a custom deployment of this candidate, configure the wallet daemon with:
+
+- `BARKD_JOINBLAKET_URL`: the Jam HTTPS origin, optionally with a base path.
+- `BARKD_JOINBLAKET_CA_FILE`: optional PEM CA file mounted read-only for a private
+  HTTPS service. Certificate and hostname validation remain enabled.
+- `BARKD_JOINBLAKET_TOR_PROXY`: optional `socks5h://host:port`; required for onions.
+
+Do not put credentials in the URL. Paperclip's normal API authentication is
+required. The browser unlocks Jam with its separate password and optional BIP39
+passphrase; its bearer token stays in memory and clears on locking Paperclip.
+The bridge only contacts the administrator-configured upstream. Address
+generation and maker actions are never automatically replayed, including Jam's
+state-changing GET endpoints. After an uncertain maker action, refresh status
+before another action. The maker continues on the Jam server when Paperclip closes.
+
+### Release validation
 
 Build images from the reviewed source using `deployment/Dockerfile`, test both
 architectures, then pin the multi-architecture digest. `deployment/package.py umbrel` generates Umbrel packaging. StartOS 0.4 packaging is maintained in
@@ -74,3 +164,50 @@ Build and unit-test results do not establish device installation, complete backu
 restoration, or successful financial settlement. Release notes describe the
 checks actually completed. This is beta software and has not been independently
 audited.
+
+
+## Pairing mobile Jars with a Paperclip host
+
+Unlock Jars on the host and choose **Pair a phone**. Select the permission
+you want to grant for this wallet. **Manage Jars** permits balances, receiving,
+maker controls and payment status. **Manage Jars and send payments** also lets
+the phone review and submit Jars transactions. Access lasts up to 30 days.
+The main wallet, recovery words and pairing controls stay on the host.
+
+Choose **Tor** to use the host's published onion address or **HTTPS** for a
+direct connection. StartOS can include the verified host certificate in the
+code. If a private certificate cannot be verified automatically, use Tor or
+enter a fingerprint you verified on the host. Scan the private QR from the
+phone's Jars page, check the server, wallet and permissions, then choose
+**Verify and save connection**.
+
+To remove access, revoke the phone on the host. Forgetting it on the phone
+clears the local copy. After a Jam lock, restart or restore, unlock Jars on
+the host and create a new pairing. The main-volume backup includes the
+`jam-pairings` records. Jam keeps the active session in memory.
+
+### Integrated Jars candidates
+
+New Umbrel candidates require both `--image` and `--jam-image`, each pinned to a
+verified multi-architecture digest. The image workflow tests the Jars companion
+on each architecture and retains its pin as `jam-image.txt`. Omitting the
+companion is an error; it must not produce a wallet with a dead Jars setup page.
+The Umbrel package version is 0.10.2 and the wallet daemon version is 0.10.0.
+On umbrelOS 2.0, local HTTPS phone pairing verifies Umbrel's published
+certificate and includes the leaf fingerprint in the Jars pairing code.
+Use Paperclip Wallet’s Bitcoin provider selector to choose your installed XBT
+Knots node. Jars checks descriptor wallet RPC through its restricted filter
+and waits until Knots has validated past BLAKE2b activation on XBT mainnet.
+The main wallet remains available during the wait.
+
+StartOS 0.4 uses its native wrapper: Jars defaults on and resolves the installed
+Knots (BLAKE2b) node independently of the main wallet's saved connection. An
+explicitly saved disable choice remains respected. Native desktop packages
+already start their bundled Jars runtime.
+
+The shared Jars page discovers wallets when opened. Empty hosts go straight to
+creation and backup; existing hosts offer unlock. No external Jam setup link is
+needed. This does not create keys, start a maker or submit a payment on navigation.
+The Lightning landing page separates Ark payments, connected CLN/LND wallets and
+the cross-network Bridge. Ark send, receive, offers and status use focused task
+views and retain the same payment review and unknown-outcome protections.

@@ -12,8 +12,8 @@
   "basicswap": {
     "repository": "https://github.com/connorslab/basicswap",
     "commit": "457b8137e340a12b7418afe1bca31f48cbf1c514",
-    "runtime_commit": "e0144309268d4a7fc8285277a8296633bce4ff24",
-    "umbrel_wrapper_commit": "e7a46bc3f7a7cf78aedeca28a514104939e8cdf6",
+    "runtime_commit": "cc0ed570caeae204e9819db5debf7b9ce939ddbf",
+    "umbrel_wrapper_commit": "42358623fc3e115170e2d7788ea25843350110bd",
     "particl": "27.2.6.0",
     "monero": "0.18.5.4"
   },

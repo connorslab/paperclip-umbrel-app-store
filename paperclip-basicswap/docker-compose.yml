@@ -1,0 +1,24 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: paperclip-basicswap_server_1
+      APP_PORT: "12701"
+
+  server:
+    image: ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.1@sha256:3dd05c1c8afcadec1392be5522217938572910c997c4e51164787a7223a98da1
+    platform: linux/amd64
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 3m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_PASSWORD: "${APP_PASSWORD:?Umbrel app password required}"
+      APP_PUBLIC_PORT: "${APP_PROXY_PORT:?Umbrel app port required}"
+      DEVICE_DOMAIN_NAME: "${DEVICE_DOMAIN_NAME:?Umbrel hostname required}"
+      DEVICE_IP: "${APP_PAPERCLIP_BASICSWAP_DEVICE_IP:-}"
+      APP_HIDDEN_SERVICE: "${APP_HIDDEN_SERVICE:-}"
+    volumes:
+      - "${APP_DATA_DIR}/data:/data"

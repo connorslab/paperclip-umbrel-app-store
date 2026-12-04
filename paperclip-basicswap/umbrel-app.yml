@@ -1,0 +1,28 @@
+manifestVersion: 1
+id: paperclip-basicswap
+name: BasicSwap
+tagline: Trade XBT with BTC or XMR on x86-64
+category: bitcoin
+version: "0.1.0-beta.1"
+port: 38182
+description: |-
+  Trade Bitcoin Blake2b (XBT) with Bitcoin (BTC) or Monero (XMR) using atomic swaps. Browse and publish offers over Nostr. Your encrypted wallets and swap history stay on your Umbrel.
+
+  This beta requires an Intel or AMD x86-64 Umbrel. BTC and XBT use Electrum servers. A local Monero wallet connects to a remote HTTPS daemon. The internal Particl wallet stays offline.
+
+  Sign in with the app password shown by Umbrel. Open the setup guide for wallet unlock and backup instructions before funding.
+developer: BasicSwap
+website: https://basicswapdex.com
+repo: https://github.com/connorslab/basicswap
+support: https://github.com/connorslab/paperclip-umbrel-app-store/issues
+icon: https://raw.githubusercontent.com/connorslab/paperclip-umbrel-app-store/main/paperclip-basicswap/icon.png
+submitter: Paperclip
+dependencies: []
+gallery: []
+path: ""
+defaultUsername: ""
+deterministicPassword: true
+releaseNotes: |-
+  First Paperclip community store release for x86-64. Includes Nostr order discovery and encrypted wallets for the XBT/BTC and XBT/XMR markets.
+
+  Setup guide: https://github.com/connorslab/paperclip-umbrel-app-store/blob/main/paperclip-basicswap/INSTRUCTIONS.md

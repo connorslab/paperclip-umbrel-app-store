@@ -2,6 +2,7 @@
 
 Add https://github.com/connorslab/paperclip-umbrel-app-store in Umbrel’s Community App Stores.
 
+- **[BasicSwap](paperclip-basicswap/INSTRUCTIONS.md)** pairs Bitcoin Blake2b (XBT) with Bitcoin (BTC) or Monero (XMR) for on-chain atomic swaps. The x86-64 beta uses Nostr for the order book and keeps the encrypted wallets on your Umbrel.
 - **Paperclip DATUM**: CONVOY-based XBT gateway, branded for Paperclip and preset to Paperclip Pool. Set your own payout address. Existing saved pool and payout settings are preserved.
 - **Paperclip Wallet Beta**: on-chain, Ark and Lightning wallet preset to https://ark.paperclippool.xyz, with automatic VTXO maintenance and a bundled optional pruned-node adapter. The production Ark server is open in beta; check live status before funding.
 

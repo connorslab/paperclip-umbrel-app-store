@@ -1,0 +1,43 @@
+name: Publish BasicSwap Umbrel beta image
+on:
+  push:
+    branches: [release/basicswap-umbrel-0.1.0-beta.7]
+    paths: [.github/workflows/publish-basicswap-image.yml]
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      # GitHub restricts draft release assets to users with push access.
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARCHIVE: paperclip-basicswap-umbrel-0.1.0-beta.7-linux-amd64.oci.tar
+      TAG: basicswap-umbrel-v0.1.0-beta.7
+      IMAGE: ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.7
+      MANIFEST: d7fd20ae770eb39a53d8dfcf27a084cb86a4fcf7f802cf5316efc4540851753b
+      CONFIG: sha256:988b2105f3b9fbeb41dd89fd6941d8ed0f9c927ff269be54480853c74b2eac1e
+    steps:
+      - name: Verify the tested Umbrel image
+        run: |
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ARCHIVE"
+          printf '%s  %s\n' 6170afef285b0f2aa607775c2b546d3513a11eec6200ecb0a8b3b7fd99502430 "$ARCHIVE" | sha256sum -c -
+          skopeo inspect --raw "oci-archive:$ARCHIVE" > manifest.json
+          printf '%s  manifest.json\n' "$MANIFEST" | sha256sum -c -
+          test "$(jq -r .config.digest manifest.json)" = "$CONFIG"
+      - name: Publish and verify the immutable reference
+        run: |
+          auth="$RUNNER_TEMP/ghcr-auth.json"
+          printf '%s' "$GH_TOKEN" | skopeo login --authfile "$auth" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          if skopeo inspect --authfile "$auth" --raw "docker://$IMAGE" > previous.json 2>/dev/null; then
+            printf '%s  previous.json\n' "$MANIFEST" | sha256sum -c -
+          fi
+          skopeo copy --preserve-digests --dest-authfile "$auth" "oci-archive:$ARCHIVE" "docker://$IMAGE"
+          skopeo inspect --authfile "$auth" --raw "docker://$IMAGE" > published.json
+          cmp manifest.json published.json

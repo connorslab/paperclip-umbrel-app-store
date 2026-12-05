@@ -3,7 +3,7 @@ id: paperclip-basicswap
 name: BasicSwap
 tagline: Trade XBT across five atomic swap markets
 category: bitcoin
-version: "0.1.0-beta.8"
+version: "0.1.0-beta.9"
 port: 38182
 description: |-
   Trade Bitcoin Blake2b (XBT) with Bitcoin (BTC), Monero (XMR), Litecoin (LTC), ETH or USDC on Arc using atomic swaps. Browse and publish offers over Nostr. Your encrypted wallets and swap history stay on your Umbrel.
@@ -23,4 +23,4 @@ path: ""
 defaultUsername: ""
 deterministicPassword: true
 releaseNotes: |-
-  Unlock existing or new wallets in the browser using the Umbrel app password. In BasicSwap Settings, open Wallet connections and backup password to select and verify an Electrum server or RPC node independently for BTC and XBT.
+  Fixes browser submissions from Wallet connections and backup password. Brave and other Chromium browsers can now show the backup password and save a wallet connection after you confirm your app password.

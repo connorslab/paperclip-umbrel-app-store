@@ -11,7 +11,8 @@ from basicswap.ui.umbrel_auth import owner_password
 LOCK = web.AppKey("wallet_settings_lock", asyncio.Lock)
 TEMPLATE = Environment(loader=FileSystemLoader(Path(__file__).parent),
                        autoescape=select_autoescape()).get_template("operator.html")
-HEADERS = {"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer",
+# Browser form POSTs need their origin for the gateway's same-origin check.
+HEADERS = {"Cache-Control": "private, no-store", "Referrer-Policy": "same-origin",
            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'self'",
            "X-Content-Type-Options": "nosniff"}
 

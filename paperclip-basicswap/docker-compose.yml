@@ -5,7 +5,7 @@ services:
       APP_PORT: "12701"
 
   server:
-    image: ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.7@sha256:d7fd20ae770eb39a53d8dfcf27a084cb86a4fcf7f802cf5316efc4540851753b
+    image: ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.8@sha256:60d7326bf1435fda3983b4be17d78ed370537cd01edd4c6dfc2905020d0323a3
     platform: linux/amd64
     user: "1000:1000"
     restart: unless-stopped
@@ -20,5 +20,17 @@ services:
       DEVICE_DOMAIN_NAME: "${DEVICE_DOMAIN_NAME:?Umbrel hostname required}"
       DEVICE_IP: "${APP_PAPERCLIP_BASICSWAP_DEVICE_IP:-}"
       APP_HIDDEN_SERVICE: "${APP_HIDDEN_SERVICE:-}"
+      BSX_FULCRUM_HOST: "${APP_FULCRUM_NODE_IP:-}"
+      BSX_FULCRUM_PORT: "${APP_FULCRUM_NODE_PORT:-}"
+      BSX_FULCRUM_PRUNED_HOST: "${APP_FULCRUM_PRUNED_SERVER_IP:-}"
+      BSX_FULCRUM_PRUNED_PORT: "${APP_FULCRUM_PRUNED_SERVER_PORT:-}"
+      BSX_ELECTRS_HOST: "${APP_ELECTRS_NODE_IP:-}"
+      BSX_ELECTRS_PORT: "${APP_ELECTRS_NODE_PORT:-}"
+      BSX_ELECTRS_PRUNED_HOST: "${APP_ELECTRS_PRUNED_SERVER_IP:-}"
+      BSX_ELECTRS_PRUNED_PORT: "${APP_ELECTRS_PRUNED_SERVER_PORT:-}"
+      BSX_BTC_RPC_HOST: "${APP_BITCOIN_NODE_IP:-}"
+      BSX_BTC_RPC_PORT: "${APP_BITCOIN_RPC_PORT:-}"
+      BSX_XBT_RPC_HOST: "${APP_KNOTS_BLAKE2B_NODE_IP:-}"
+      BSX_XBT_RPC_PORT: "${APP_KNOTS_BLAKE2B_RPC_PORT:-}"
     volumes:
       - "${APP_DATA_DIR}/data:/data"

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet connections · BasicSwap</title>
+<style>
+:root {color-scheme:light dark;font:1rem/1.55 system-ui,sans-serif}body {max-width:46rem;margin:auto;padding:1.5rem}
+section,details {border:1px solid #8191a3;border-radius:.7rem;padding:1rem 1.25rem;margin:1rem 0}h1,h2 {line-height:1.15}
+label {display:block;margin:.65rem 0}input,select,button {box-sizing:border-box;max-width:100%;padding:.55rem;font:inherit}
+input,select {display:block;width:100%}button,summary {cursor:pointer}button {margin-top:.4rem}p[role=status] {border-left:.3rem solid #2379cc;padding-left:.8rem}
+</style>
+<a href="/settings">← BasicSwap settings</a><h1>Wallet connections</h1>
+<p>Choose a server for each wallet. Local connections are checked against the selected chain before saving. Restart BasicSwap from Umbrel after your active swaps finish.</p>
+{% if message %}<p role="status">{{message}}</p>{% endif %}
+{% for coin,title in [('btc','Bitcoin (BTC)'),('xbt','Bitcoin Blake2b (XBT)')] %}
+<section><h2>{{title}}</h2><form method="post">
+<input type="hidden" name="action" value="save"><input type="hidden" name="coin" value="{{coin}}">
+<label>Wallet server<select name="mode">{% for value,label in choices.items() %}
+<option value="{{value}}"{% if modes[coin]==value %} selected{% endif %}>{{label}}</option>{% endfor %}</select></label>
+<details><summary>Node RPC login</summary><p>For a new RPC connection, enter the credentials from the node’s connection settings. Leave both blank to reuse its saved login.</p>
+<label>RPC username<input name="user" autocomplete="off"></label><label>RPC password<input type="password" name="password" autocomplete="off"></label></details>
+<label>Umbrel app password<input type="password" name="owner" required autocomplete="off"></label>
+<button>Verify and save {{coin|upper}} connection</button></form></section>
+{% endfor %}
+<details{% if wallet_password %} open{% endif %}><summary>Wallet backup password</summary>
+<p>Use this password to decrypt your wallet recovery backup. Keep it separately from the backup file.</p>
+<form method="post"><input type="hidden" name="action" value="show">
+<label>Umbrel app password<input type="password" name="owner" required autocomplete="off"></label>
+<button>Show wallet password</button></form>
+{% if wallet_password %}<label>Wallet password to copy<input readonly value="{{wallet_password}}" autocomplete="off"></label><a href="/umbrel/wallets">Hide password</a>{% endif %}</details>
+<p>Find your Umbrel app password under <strong>BasicSwap → Show default credentials</strong> on the Umbrel dashboard.</p>
+</html>

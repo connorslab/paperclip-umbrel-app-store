@@ -5,7 +5,7 @@ services:
       APP_PORT: "12701"
 
   server:
-    image: ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.2@sha256:c9a8816bcc58dee9cc896b9c0236ee3eba0888409439610bdba798ce7be5f2cd
+    image: ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.3@sha256:9e000b82ff5bcf785ee55e9fd042d271386a21f0c0ceb04a17b5a26a99eb41a0
     platform: linux/amd64
     user: "1000:1000"
     restart: unless-stopped

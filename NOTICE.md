@@ -2,5 +2,5 @@ Packaging by connorslab. CONVOY DATUM is MIT licensed; see LICENSE. Bitcoin Knot
 
 BasicSwap is distributed under the MIT license, copyright 2019–2024 tecnovert.
 The BasicSwap icon comes from [BasicSwap](https://basicswapdex.com).
-The [source revision](https://github.com/connorslab/basicswap/tree/457b8137e340a12b7418afe1bca31f48cbf1c514)
+The [source revision](https://github.com/connorslab/basicswap/tree/ea6007773990f5771ac6ea0c1296757abb3532a9)
 and the [license](paperclip-basicswap/LICENSE) accompany the app listing.

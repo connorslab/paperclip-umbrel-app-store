@@ -13,15 +13,15 @@ If you previously changed your website password, sign in with your current websi
 
 ## BTC and XBT connections
 
-1. Open **Settings → Wallet connections and backup password**. Each coin has its own selector. Existing installs continue with their previous public Electrum settings until you choose another option.
-2. For a local index, choose the installed Fulcrum or Electrs variant that indexes that wallet’s chain. For **Local node (RPC)**, expand **Node RPC login** and enter the username and password from the node’s connection settings. Choose a node that supports wallets.
+1. Open **Settings â†’ Wallet connections and backup password**. Each coin has its own selector. Existing installs continue with their previous public Electrum settings until you choose another option.
+2. For a local index, choose the installed Fulcrum or Electrs variant that indexes that walletâ€™s chain. For **Local node (RPC)**, expand **Node RPC login** and enter the username and password from the nodeâ€™s connection settings. Choose a node that supports wallets.
 3. Enter the Umbrel app password and select **Verify and save**. BasicSwap checks the chain at the fork height and, for RPC, checks wallet RPC access. A failed check preserves your previous selection.
-4. After active swaps finish, restart **BasicSwap** from its Umbrel app menu. For RPC, open the native coin settings, select **Full Node (RPC)** and follow BasicSwap’s migration and restart prompts. To return from active RPC, migrate the coin to **Light Wallet** first, restart BasicSwap, then select the desired Electrum server.
+4. After active swaps finish, restart **BasicSwap** from its Umbrel app menu. For RPC, open the native coin settings, select **Full Node (RPC)** and follow BasicSwapâ€™s migration and restart prompts. To return from active RPC, migrate the coin to **Light Wallet** first, restart BasicSwap, then select the desired Electrum server.
 
 ## Back up and restore
 
-1. Sign in, unlock the wallets as described above, then open **Wallets → Back up wallets → Download encrypted backup**. Save `basicswap-wallet-recovery.asc`.
-2. In **Settings → Wallet connections and backup password**, expand **Wallet backup password**, enter the Umbrel app password and select **Show wallet password**. Copy it and select **Hide password**. Store that wallet password separately. It decrypts the file even if your Umbrel becomes unavailable.
+1. Sign in, unlock the wallets as described above, then open **Wallets â†’ Back up wallets â†’ Download encrypted backup**. Save `basicswap-wallet-recovery.asc`.
+2. In **Settings â†’ Wallet connections and backup password**, expand **Wallet backup password**, enter the Umbrel app password and select **Show wallet password**. Copy it and select **Hide password**. Store that wallet password separately. It decrypts the file even if your Umbrel becomes unavailable.
 3. On a trusted offline device, open the file with an OpenPGP app or run `gpg --decrypt basicswap-wallet-recovery.asc`. Enter the wallet password when prompted. Check that you can read the 24 words in order and the Monero restore height. If the height is missing, a Monero rescan can start at height zero.
 
 For a handwritten backup, run `bsx-admin recovery-phrase` in the private app terminal, confirm the prompt and record the numbered words. These are the master words BasicSwap uses to derive the packaged swap wallets.
@@ -29,3 +29,9 @@ For a handwritten backup, run `bsx-admin recovery-phrase` in the private app ter
 Keep an encrypted backup of the entire BasicSwap app data directory. The mounted `data/orderbook/` directory holds wallet files, credentials, the Nostr identity and the swap database, including signed refund data. A seed phrase alone cannot recover an in-progress trade.
 
 For a planned migration, withdraw open offers and finish active swaps. Stop BasicSwap before taking a final backup. Run only one instance with the restored data. After unlocking, check wallet balances, sync heights, and swap history.
+
+## Updating XBT to coin ID 23
+
+Let current XBT swaps finish and revoke your open XBT offers before updating. Make a full service-volume backup. The first startup identifies the old wallet from local records, saves a verified SQLite snapshot beside the database, and keeps the same XBT receive addresses. Create fresh offers once both peers have updated. Public offers from the previous ID cannot identify their chain reliably.
+
+The encrypted recovery download and the terminal recovery screen include the original XBT wallet derivation index for upgraded wallets. Record it with the recovery phrase. A full volume restore preserves it automatically. To recover from words alone, use the original package for that wallet or derive the original BasicSwap wallet root at `44445555h/1h/<saved index>/1` from the Particl master account. Returning to an older release requires the complete pre-update backup.

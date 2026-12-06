@@ -11,8 +11,8 @@
   },
   "basicswap": {
     "repository": "https://github.com/connorslab/basicswap",
-    "commit": "ea6007773990f5771ac6ea0c1296757abb3532a9",
-    "runtime_commit": "9a5c044c7eca249def63526c2092d7d37fcc3302",
+    "commit": "708fc567b977f9bef5fdc85f5d9b7d41e2107d9f",
+    "runtime_commit": "612d2731a56ed2598bc5b8b0bc18f62e3cfcadae",
     "umbrel_wrapper_commit": "f8cd09bf5fb17e94b44b2e846aa2a12ada7369e9",
     "umbrel_hotfix_source": "images/basicswap",
     "particl": "27.2.6.0",

@@ -42,6 +42,9 @@ jobs:
           diff -qr "${roots[0]}/runtime" "${roots[1]}/runtime"
           diff -qr --exclude=test_xbt_electrum_balance.py "${roots[0]}/engine" "${roots[1]}/engine"
           test -f "${roots[1]}/engine/tests/basicswap/test_xbt_electrum_balance.py"
+          for file in runtime/{connections.py,operator_web.py,operator.html,umbrel.py} engine/basicswap/ui/umbrel_auth.py; do
+            test "$(stat -c %a "${roots[0]}/$file")" = "$(stat -c %a "${roots[1]}/$file")"
+          done
       - name: Validate the store catalog
         run: |
           sudo apt-get update -qq

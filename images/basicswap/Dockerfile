@@ -10,8 +10,8 @@ WORKDIR /
 RUN mkdir /overlay && \
     sed -n 's|^--- a/||p' /tmp/umbrel.patch | xargs cp --parents -t /overlay && \
     patch -d /overlay -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch < /tmp/umbrel.patch
-COPY connections.py operator_web.py operator.html umbrel.py /overlay/opt/runtime/
-COPY umbrel_auth.py /overlay/opt/basicswap/basicswap/ui/
+COPY --chmod=0664 connections.py operator_web.py operator.html umbrel.py /overlay/opt/runtime/
+COPY --chmod=0664 umbrel_auth.py /overlay/opt/basicswap/basicswap/ui/
 
 FROM runtime
 COPY --from=adapter /overlay/opt/ /opt/

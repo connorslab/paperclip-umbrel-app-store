@@ -23,4 +23,4 @@ path: ""
 defaultUsername: ""
 deterministicPassword: true
 releaseNotes: |-
-  Lower the BTC offer minimum to 25,000 sats. Refresh open and sent offers after a Nostr relay accepts a revocation. Both peers need the lower minimum for smaller offers.
+  Lower the BTC offer minimum to 25,000 sats. Refresh open and sent offers after a Nostr relay accepts a revocation. Fix the sort arrows and filter removal symbol on both order books. Both peers need the lower minimum for smaller offers.

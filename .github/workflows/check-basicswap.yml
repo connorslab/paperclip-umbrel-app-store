@@ -26,10 +26,10 @@ jobs:
           run=(docker run --rm --network none --entrypoint python)
           "${run[@]}" -e PYTHONPATH=/opt/runtime:/opt/basicswap -v "$PWD/images/basicswap/tests:/qa:ro" localhost/basicswap-umbrel:qa -m unittest discover -s /qa
           "${run[@]}" localhost/basicswap-umbrel:qa -m unittest tests.basicswap.test_xbt_electrum_balance tests.basicswap.test_amm_config_api
-      - name: Compare packaged files with shipped beta14
+      - name: Compare packaged files with published beta15
         if: github.ref == 'refs/heads/packaging/shared-runtime'
         run: |
-          previous=ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.14@sha256:7ffc74c33a23f878a823d356d46b4ab0af44d2ab0bf571e3e014418c10196d81
+          previous=ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.15@sha256:8f9265a6138aaff0b59d29db7e7f30c00daad43c2c2a4f52f9ddfdeb819dd1d6
           for image in "$previous" localhost/basicswap-umbrel:qa; do
             container=$(docker create "$image")
             dest="$RUNNER_TEMP/$container"
@@ -40,7 +40,7 @@ jobs:
             roots+=("$dest")
           done
           diff -qr "${roots[0]}/runtime" "${roots[1]}/runtime"
-          diff -qr --exclude=test_xbt_electrum_balance.py "${roots[0]}/engine" "${roots[1]}/engine"
+          diff -qr "${roots[0]}/engine" "${roots[1]}/engine"
           test -f "${roots[1]}/engine/tests/basicswap/test_xbt_electrum_balance.py"
           for file in runtime/{connections.py,operator_web.py,operator.html,umbrel.py} engine/basicswap/ui/umbrel_auth.py; do
             test "$(stat -c %a "${roots[0]}/$file")" = "$(stat -c %a "${roots[1]}/$file")"

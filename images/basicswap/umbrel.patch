@@ -1,0 +1,275 @@
+--- a/opt/basicswap/basicswap/basicswap.py
++++ b/opt/basicswap/basicswap/basicswap.py
+@@ -17343,7 +17343,7 @@
+         self.log.info(f"Updating settings {coin_name}.")
+         if coin_name in ("bitcoin", "bitcoinblake2b") and data.get("connection_type") == "rpc":
+             ensure(self.settings["chainclients"][coin_name].get("startos_rpc_ready"),
+-                   "Select Local node (RPC) in StartOS and restart BasicSwap first.")
++                   "Select Local node (RPC) under Settings → Wallet connections and restart BasicSwap first.")
+             data = dict(data, manage_daemon=False)
+
+         settings_changed = False
+--- a/opt/basicswap/basicswap/static/js/modules/summary-manager.js
++++ b/opt/basicswap/basicswap/static/js/modules/summary-manager.js
+@@ -312,7 +312,7 @@
+       webSocket.close();
+     }
+
+-    const wsUrl = `wss://${window.location.host}/ws`;
++    const wsUrl = "/ws";
+     webSocket = new WebSocket(wsUrl);
+
+     webSocket.onopen = () => {
+--- a/opt/basicswap/basicswap/static/js/modules/websocket-manager.js
++++ b/opt/basicswap/basicswap/static/js/modules/websocket-manager.js
+@@ -95,7 +95,7 @@
+                     return false;
+                 }
+
+-                ws = new WebSocket(`wss://${window.location.host}/ws`);
++                ws = new WebSocket("/ws");
+                 setupEventHandlers();
+
+                 const timeoutFn = () => {
+--- a/opt/basicswap/basicswap/templates/settings.html
++++ b/opt/basicswap/basicswap/templates/settings.html
+@@ -22,6 +22,7 @@
+      <div class="w-full md:w-1/2 p-3">
+       <h2 class="mb-6 text-4xl font-bold text-white tracking-tighter">Settings</h2>
+       <p class="font-normal text-coolGray-200 dark:text-white">Manage your BasicSwap client and coins settings.</p>
++      <a class="text-blue-600 dark:text-blue-400 underline" href="/umbrel/wallets">Wallet connections and backup password</a>
+      </div>
+     </div>
+    </div>
+--- a/opt/basicswap/basicswap/templates/unlock.html
++++ b/opt/basicswap/basicswap/templates/unlock.html
+@@ -1,7 +1,7 @@
+ {% extends "auth_base.html" %}
+
+ {% block heading %}Unlock BasicSwap{% endblock %}
+-{% block subtext %}Enter your password to access your wallets{% endblock %}
++{% block subtext %}Enter the app password from Umbrel’s Show default credentials, or your wallet encryption password.{% endblock %}
+
+ {% block submit_button %}
+ <button
+@@ -25,6 +25,7 @@
+ {% endblock %}
+
+ {% block footer %}
++<a class="text-blue-600 dark:text-blue-400 underline" href="/umbrel/wallets">Wallet connections and backup password</a>
+ <p class="text-sm text-gray-600 dark:text-gray-400">
+   Need help?
+   <a href="https://docs.basicswapdex.com/docs/intro/"
+--- a/opt/basicswap/basicswap/ui/page_encryption.py
++++ b/opt/basicswap/basicswap/ui/page_encryption.py
+@@ -78,7 +78,8 @@
+         try:
+             if password == "":
+                 raise ValueError("Password must be entered.")
+-            swap_client.unlockWallets(password)
++            from .umbrel_auth import unlock_password
++            swap_client.unlockWallets(unlock_password(password))
+             self.send_response(302)
+             self.send_header("Location", "/")
+             self.end_headers()
+--- a/opt/runtime/electrum_settings.py
++++ b/opt/runtime/electrum_settings.py
+@@ -20,7 +20,8 @@
+
+
+ def local_server(package):
+-    return f"{package}.startos:50001:t"
++    from connections import local_server as server
++    return server(package)
+
+
+ def configure_servers(config, selected):
+@@ -50,7 +51,8 @@
+     from node_rpc import FORK_HEIGHT, NODES
+
+     # The chains share their genesis. Verify a header after divergence.
+-    with socket.create_connection((package + ".startos", 50001), timeout=5) as conn:
++    from connections import INDEXES, endpoint
++    with socket.create_connection(endpoint(INDEXES[package]), timeout=5) as conn:
+         with conn.makefile("rb") as stream:
+             def call(method, params, request_id):
+                 request = {"id": request_id, "method": method, "params": params}
+--- a/opt/runtime/gateway.py
++++ b/opt/runtime/gateway.py
+@@ -1,9 +1,10 @@
+-"""Serve BasicSwap's HTTP UI and authenticated live updates on one StartOS origin."""
++"""Serve BasicSwap's HTTP UI and authenticated live updates on one Umbrel origin."""
+
+ import asyncio
++import operator_web
+ import json
+ from pathlib import Path
+-from urllib.parse import urlsplit
++from umbrel import browser_protocol
+
+ from aiohttp import ClientError, ClientSession, ClientTimeout, DummyCookieJar, WSMsgType, web
+ from multidict import CIMultiDict
+@@ -25,48 +26,14 @@
+ }
+
+
+-def https_origin(value):
+-    """Compare DNS names, IPv6 and default ports without trusting forwarded schemes."""
+-    parsed = urlsplit(value)
+-    if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None:
+-        raise ValueError("Invalid HTTPS origin")
+-    return parsed.hostname.lower(), parsed.port or 443
+-
+-
+ def require_browser_origin(request):
+     try:
+-        origins = {
+-            https_origin(line.strip())
+-            for line in (STATE / "allowed-origins").read_text().splitlines()
+-            if line.strip()
+-        }
+         ready = json.loads((STATE / "data/basicswap.json").read_text()).get("client_auth_hash")
+     except (OSError, ValueError):
+         ready = False
+-    if not ready or not origins:
+-        raise web.HTTPServiceUnavailable(text="Waiting for BasicSwap sign-in and the StartOS interface.")
+-    # StartOS can proxy a hostname to the container or preserve the client Host.
+-    # Both alternatives must resolve to an exact interface the SDK registered.
+-    candidates = [request.headers.get("Host", ""), request.headers.get("X-Forwarded-Host", "")]
+-    matches = set()
+-    for host in candidates:
+-        if not host or any(char in host for char in "/?#@,\\"):
+-            continue
+-        try:
+-            matches.add(https_origin("https://" + host))
+-        except ValueError:
+-            continue
+-    allowed = origins.intersection(matches)
+-    if not allowed:
+-        raise web.HTTPForbidden(text="Unknown service address.")
+-    for header in ("Origin", "Referer"):
+-        if header in request.headers:
+-            try:
+-                valid = https_origin(request.headers[header]) in allowed
+-            except ValueError:
+-                valid = False
+-            if not valid:
+-                raise web.HTTPForbidden(text="Cross-origin request blocked.")
++    if not ready:
++        raise web.HTTPServiceUnavailable(text="Waiting for BasicSwap sign-in.")
++    return browser_protocol(request)
+
+
+ def proxy_headers(headers):
+@@ -84,14 +51,14 @@
+             break
+
+
+-async def live_updates(request):
++async def live_updates(request, protocol):
+     if request.method != "GET" or "Origin" not in request.headers:
+         raise web.HTTPForbidden(text="A signed-in browser session is required.")
+     browser = web.WebSocketResponse()
+     if not browser.can_prepare(request).ok:
+         raise web.HTTPBadRequest(text="Expected a WebSocket upgrade.")
+     client = request.app[CLIENT]
+-    headers = {"Origin": HTTP, "Cookie": request.headers.get("Cookie", ""), "X-Forwarded-Proto": "https"}
++    headers = {"Origin": HTTP, "Cookie": request.headers.get("Cookie", ""), "X-Forwarded-Proto": protocol}
+     async with client.post(HTTP + "/json/heartbeat", headers=headers, allow_redirects=False) as auth:
+         if auth.status != 200:
+             raise web.HTTPUnauthorized(text="Sign in to BasicSwap.")
+@@ -109,20 +76,22 @@
+
+
+ async def serve(request):
+-    require_browser_origin(request)
++    protocol = require_browser_origin(request)
+     client = request.app[CLIENT]
+     try:
++        if request.path == "/umbrel/wallets":
++            return await operator_web.controls(request, client, HTTP)
+         if request.path == "/wallets/recovery-backup":
+             return await backup_web.download(request, client, HTTP)
+         if request.path == "/ws":
+-            return await live_updates(request)
++            return await live_updates(request, protocol)
+         headers = proxy_headers(request.headers)
+         for name in list(headers):
+             if name.lower().startswith("x-forwarded-") or name.lower() in {
+                 "host", "origin", "referer", "forwarded", "authorization", "content-length",
+             }:
+                 headers.popall(name, None)
+-        headers["X-Forwarded-Proto"] = "https"
++        headers["X-Forwarded-Proto"] = protocol
+         if "Origin" in request.headers or "Referer" in request.headers:
+             headers["Origin"] = HTTP
+         body = await request.read() if request.can_read_body else None
+@@ -150,6 +119,7 @@
+ def application():
+     app = web.Application(client_max_size=10 * 1024 * 1024)
+     app[backup_web.EXPORT_LOCK] = asyncio.Lock()
++    app[operator_web.LOCK] = asyncio.Lock()
+     app.cleanup_ctx.append(lifespan)
+     app.router.add_route("*", "/{path:.*}", serve)
+     return app
+--- a/opt/runtime/node_rpc.py
++++ b/opt/runtime/node_rpc.py
+@@ -18,7 +18,9 @@
+
+ class NodeRPC:
+     def __init__(self, coin, login):
+-        self.host, self.port, self.checkpoint = NODES[coin]
++        from connections import NODES as presets, endpoint
++        self.host, self.port = endpoint(presets[coin])
++        self.checkpoint = NODES[coin][2]
+         self.login = login
+
+     def call(self, method, params=None, wallet=None):
+@@ -79,7 +81,8 @@
+                 wallet.pop(key, None)
+             wallet.update(wallet.pop("startos_previous_node_settings", {}))
+         return
+-    login = json.loads((root / f"{coin}-node-login").read_text())
++    from connections import rpc_login
++    login = rpc_login(coin)
+     node = NodeRPC(coin, login)
+     node.verify()
+     # Install-specific name also survives restoration from the original recovery words.
+--- a/opt/runtime/setup_wallets.py
++++ b/opt/runtime/setup_wallets.py
+@@ -2,13 +2,16 @@
+ import json
+ import os
+ import secrets
++
++from umbrel import initial_web_password
+ import subprocess
+ import time
+ import urllib.parse
+ import urllib.request
+ from pathlib import Path
+
+-from electrum_settings import COINS, configure_servers, local_server, selection
++from electrum_settings import COINS, configure_servers, local_server
++from connections import selection
+
+ from basicswap.contrib.mnemonic import Mnemonic
+
+@@ -97,7 +100,7 @@
+     if not intent.exists():
+         if any(p.exists() for p in (WEB_PASS, WALLET_PASS, ROOT / "recovery-phrase")):
+             raise RuntimeError("Found existing credentials without wallet data. Restore a complete backup.")
+-        plan = dict(seed=Mnemonic("english").generate(256), web=secrets.token_urlsafe(24),
++        plan = dict(seed=Mnemonic("english").generate(256), web=initial_web_password(),
+                     wallet=secrets.token_urlsafe(32), height=max(0, height - 12), time=int(time.time()) - 3600)
+         atomic_file(intent, json.dumps(plan))
+     plan = json.loads(intent.read_text())
+@@ -148,7 +151,7 @@
+         raise RuntimeError("Missing Nostr identity. Restore a complete backup.")
+     networks[0]["enabled"] = True
+     config.setdefault("session_timeout_minutes", 1440)
+-    config.setdefault("secure_cookies", True)
++    config.setdefault("secure_cookies", False)
+     config.update(htmlhost="127.0.0.1", htmlport=12700, wshost="127.0.0.1", wsport=11700,
+                   wsclientport=12701, networks=networks, check_updates=False)
+     origin_file = ROOT / "allowed-origins"

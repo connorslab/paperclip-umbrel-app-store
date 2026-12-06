@@ -1,11 +1,17 @@
-FROM ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.13@sha256:654cf648626fbdaeaaf75c4bcd4803a4527f005a223c4545b0f21cb21c200ddf AS beta13
+ARG RUNTIME_IMAGE=ghcr.io/connorslab/basicswap-runtime:0.19.5-paperclip.1@sha256:3cbb53cbd71712d6223d019cae223de55a28c83a4802cdaaaa7506ffb1638e0b
+FROM ${RUNTIME_IMAGE} AS runtime
 
-FROM beta13 AS patched
+FROM runtime AS adapter
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends patch
-COPY electrum-spendable.patch /tmp/electrum-spendable.patch
-WORKDIR /opt/basicswap
-RUN patch --batch --forward --fuzz=0 -p1 < /tmp/electrum-spendable.patch
+COPY umbrel.patch /tmp/umbrel.patch
+WORKDIR /
+# Work on a sparse copy so only the platform-specific files enter the final layer.
+RUN mkdir /overlay && \
+    sed -n 's|^--- a/||p' /tmp/umbrel.patch | xargs cp --parents -t /overlay && \
+    patch -d /overlay -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch < /tmp/umbrel.patch
+COPY connections.py operator_web.py operator.html umbrel.py /overlay/opt/runtime/
+COPY umbrel_auth.py /overlay/opt/basicswap/basicswap/ui/
 
-FROM beta13
-COPY --from=patched /opt/basicswap/basicswap/interface/xbt/xbt.py /opt/basicswap/basicswap/interface/xbt/xbt.py
+FROM runtime
+COPY --from=adapter /overlay/opt/ /opt/

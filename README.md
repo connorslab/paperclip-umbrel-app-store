@@ -17,6 +17,8 @@ DATUM defaults to `pool.paperclippool.xyz:28915` with its verified public key, p
 See each app’s instructions and `upstream.json` for provenance. Mining source/build wrappers are included under `images/`; upstream consensus and mining protocol code remain intact, with Paperclip presentation changes applied before gateway compilation. MIT attribution is preserved in `LICENSE` and `NOTICE.md`.
 
 
+The [BasicSwap packaging notes](images/basicswap/README.md) describe the shared runtime, the Umbrel adapter and its isolated build checks.
+
 ## Wallet 0.10.2
 
 Install **Paperclip Wallet Beta** from this store, or use **App Store → Updates** for an existing installation. Choose the PaulsCode Knots (BLAKE2b) Companion or Kilombino Bitcoin Knots as Paperclip Wallet’s Bitcoin provider. Both support XBT and descriptor wallet RPC for Jars. Before an upgrade, stop the wallet and complete an Umbrel backup.

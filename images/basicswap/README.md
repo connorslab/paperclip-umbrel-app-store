@@ -1,6 +1,6 @@
 # BasicSwap on Umbrel
 
-The Dockerfile builds the linux/amd64 adapter from the [shared BasicSwap runtime](https://github.com/connorslab/basicswap-docker). The default base is pinned by registry digest. The Compose file and `images.lock` identify the released Umbrel image. A catalog update needs the digest of the tested **derived** image.
+The Dockerfile builds the linux/amd64 adapter from the [shared BasicSwap runtime](https://github.com/connorslab/basicswap-docker). The runtime packages a tested commit from [connorslab/basicswap dev](https://github.com/connorslab/basicswap/tree/dev). The default base is pinned by registry digest. The Compose file and `images.lock` identify the released Umbrel image. A catalog update needs the digest of the tested **derived** image.
 
 ## Platform files
 

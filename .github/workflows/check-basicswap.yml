@@ -1,0 +1,49 @@
+name: Check BasicSwap Umbrel packaging
+on:
+  push:
+    branches: [packaging/shared-runtime]
+  pull_request:
+    paths:
+      - 'images/basicswap/**'
+      - 'paperclip-basicswap/**'
+      - 'images.lock'
+      - '.github/workflows/check-basicswap.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  amd64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build the Umbrel adapter
+        run: docker build --pull --platform linux/amd64 -t localhost/basicswap-umbrel:qa images/basicswap
+      - name: Test wallet connections and the packaged engine
+        run: |
+          run=(docker run --rm --network none --entrypoint python)
+          "${run[@]}" -e PYTHONPATH=/opt/runtime:/opt/basicswap -v "$PWD/images/basicswap/tests:/qa:ro" localhost/basicswap-umbrel:qa -m unittest discover -s /qa
+          "${run[@]}" localhost/basicswap-umbrel:qa -m unittest tests.basicswap.test_xbt_electrum_balance tests.basicswap.test_amm_config_api
+      - name: Compare packaged files with shipped beta14
+        if: github.ref == 'refs/heads/packaging/shared-runtime'
+        run: |
+          previous=ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.14@sha256:7ffc74c33a23f878a823d356d46b4ab0af44d2ab0bf571e3e014418c10196d81
+          for image in "$previous" localhost/basicswap-umbrel:qa; do
+            container=$(docker create "$image")
+            dest="$RUNNER_TEMP/$container"
+            mkdir "$dest"
+            docker cp "$container:/opt/runtime" "$dest/runtime"
+            docker cp "$container:/opt/basicswap" "$dest/engine"
+            docker rm "$container"
+            roots+=("$dest")
+          done
+          diff -qr "${roots[0]}/runtime" "${roots[1]}/runtime"
+          diff -qr --exclude=test_xbt_electrum_balance.py "${roots[0]}/engine" "${roots[1]}/engine"
+          test -f "${roots[1]}/engine/tests/basicswap/test_xbt_electrum_balance.py"
+      - name: Validate the store catalog
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-yaml
+          /usr/bin/python3 tests/validate.py

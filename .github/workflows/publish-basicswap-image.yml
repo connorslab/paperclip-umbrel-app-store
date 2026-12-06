@@ -1,0 +1,43 @@
+name: Publish BasicSwap Umbrel beta image
+on:
+  push:
+    branches: [release/basicswap-umbrel-0.1.0-beta.14]
+    paths: [.github/workflows/publish-basicswap-image.yml]
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      # GitHub restricts draft release assets to users with push access.
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARCHIVE: paperclip-basicswap-umbrel-0.1.0-beta.14-linux-amd64.oci.tar
+      TAG: basicswap-umbrel-v0.1.0-beta.14
+      IMAGE: ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.14
+      MANIFEST: 7ffc74c33a23f878a823d356d46b4ab0af44d2ab0bf571e3e014418c10196d81
+      CONFIG: sha256:10066c2662c5458692b9869e90cd0c041586a229f9c09050c019140eca9de158
+    steps:
+      - name: Verify the tested Umbrel image
+        run: |
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ARCHIVE"
+          printf '%s  %s\n' e1408226154a0c84f75d7eaf1153ee6e1cd06fa13c8bfaa7e6a8710117fce58d "$ARCHIVE" | sha256sum -c -
+          skopeo inspect --raw "oci-archive:$ARCHIVE" > manifest.json
+          printf '%s  manifest.json\n' "$MANIFEST" | sha256sum -c -
+          test "$(jq -r .config.digest manifest.json)" = "$CONFIG"
+      - name: Publish and verify the immutable reference
+        run: |
+          auth="$RUNNER_TEMP/ghcr-auth.json"
+          printf '%s' "$GH_TOKEN" | skopeo login --authfile "$auth" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          if skopeo inspect --authfile "$auth" --raw "docker://$IMAGE" > previous.json 2>/dev/null; then
+            printf '%s  previous.json\n' "$MANIFEST" | sha256sum -c -
+          fi
+          skopeo copy --preserve-digests --dest-authfile "$auth" "oci-archive:$ARCHIVE" "docker://$IMAGE"
+          skopeo inspect --authfile "$auth" --raw "docker://$IMAGE" > published.json
+          cmp manifest.json published.json

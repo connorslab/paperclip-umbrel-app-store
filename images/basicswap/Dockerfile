@@ -1,20 +1,23 @@
-FROM ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.9@sha256:ce53eecf4d28b6fd179a46619271623b4c40dc8efa619c1c5bf71bb8d2325769 AS previous
-FROM previous AS build
+FROM ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.11@sha256:b166c69476f07021bd0e0eb5f149acc1d67a420a31e3a75462d365fec375b983 AS previous
+FROM previous AS source
 USER root
-RUN apt-get update -qq && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 WORKDIR /tmp/upgrade
-ADD https://codeload.github.com/connorslab/basicswap/tar.gz/708fc567b977f9bef5fdc85f5d9b7d41e2107d9f engine.tar.gz
-ADD https://codeload.github.com/connorslab/basicswap-startos/tar.gz/ece71ee5bf2ee2d517942dd0d358c35e7966ddba package.tar.gz
-RUN echo 'ed699735ad14359af71d91d3dcefb823ef5ff56206c05a5d16c54cd7e175e9c0  engine.tar.gz' | sha256sum -c - && \
-    echo 'ed51c111e44d234939ea56b2c20b92f4a3dd3f629d7bc55c7e1d0708c194fd4d  package.tar.gz' | sha256sum -c - && \
-    mkdir engine package && tar xf engine.tar.gz --strip-components=1 -C engine && tar xf package.tar.gz --strip-components=1 -C package && \
-    git -C engine apply --include=basicswap/chainparams.py ../package/patches/startos-internal-particl.patch && \
-    git -C engine apply --include=doc/coins/xbt.md ../package/patches/draft-xbt-pairs.patch && \
-    git -C /opt/basicswap apply /tmp/upgrade/package/patches/xbt-wallet-derivation.patch
+ADD https://codeload.github.com/connorslab/basicswap/tar.gz/9e58cbce5384012ec06fe695cd3873a7f00b4956 engine.tar.gz
+RUN echo '801d44a32468d29ba554fc4a4d84415b640cddcc455bd8e91572125aaeb7e058  engine.tar.gz' | sha256sum -c - && tar xf engine.tar.gz --strip-components=1
+
+ADD https://codeload.github.com/connorslab/basicswap-startos/tar.gz/ece71ee5bf2ee2d517942dd0d358c35e7966ddba startos.tar.gz
+RUN echo 'ed51c111e44d234939ea56b2c20b92f4a3dd3f629d7bc55c7e1d0708c194fd4d  startos.tar.gz' | sha256sum -c - && \
+    mkdir startos && tar -xf startos.tar.gz --strip-components=1 -C startos && \
+    apt-get update -qq && apt-get install -y --no-install-recommends git && \
+    git apply --include=basicswap/ui/page_offers.py startos/patches/nostr-local-sender.patch && \
+    git apply --include=basicswap/ui/page_offers.py startos/patches/startos-xbt-price-chart.patch
 
 FROM previous
-COPY --from=build /opt/basicswap/basicswap/basicswap.py /opt/basicswap/basicswap/
-COPY --from=build /tmp/upgrade/engine/basicswap/chainparams.py /opt/basicswap/basicswap/
-COPY --from=build /tmp/upgrade/engine/basicswap/static/js/modules/notification-manager.js /opt/basicswap/basicswap/static/js/modules/
-COPY --from=build /tmp/upgrade/engine/doc/coins/xbt.md /opt/basicswap/doc/coins/
-COPY --from=build /tmp/upgrade/package/runtime/service.py /tmp/upgrade/package/runtime/recovery.py /tmp/upgrade/package/runtime/xbt_upgrade.py /opt/runtime/
+COPY --from=source /tmp/upgrade/basicswap/ui/page_offers.py /opt/basicswap/basicswap/ui/
+COPY --from=source /tmp/upgrade/basicswap/templates/offer_new_1.html /opt/basicswap/basicswap/templates/
+COPY --from=source /tmp/upgrade/basicswap/interface/btc/chainparams.py /opt/basicswap/basicswap/interface/btc/chainparams.py
+COPY --from=source /tmp/upgrade/basicswap/network/bsx_network.py /opt/basicswap/basicswap/network/bsx_network.py
+COPY --from=source /tmp/upgrade/basicswap/network/nostr/client.py /opt/basicswap/basicswap/network/nostr/client.py
+COPY --from=source /tmp/upgrade/basicswap/network/nostr/nostr.py /opt/basicswap/basicswap/network/nostr/nostr.py
+COPY --from=source /tmp/upgrade/basicswap/static/js/pages/offers-page.js /opt/basicswap/basicswap/static/js/pages/offers-page.js
+COPY --from=source /tmp/upgrade/tests/basicswap/test_nostr.py /opt/basicswap/tests/basicswap/test_nostr.py

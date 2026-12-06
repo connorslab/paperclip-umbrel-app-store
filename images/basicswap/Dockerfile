@@ -12,6 +12,9 @@ RUN echo 'ed51c111e44d234939ea56b2c20b92f4a3dd3f629d7bc55c7e1d0708c194fd4d  star
     git apply --include=basicswap/ui/page_offers.py startos/patches/nostr-local-sender.patch && \
     git apply --include=basicswap/ui/page_offers.py --include=basicswap/templates/offers.html startos/patches/startos-xbt-price-chart.patch
 
+COPY amm-selling-coin-minimum.patch /tmp/upgrade/
+RUN cd /opt/basicswap && git apply /tmp/upgrade/amm-selling-coin-minimum.patch
+
 FROM previous
 COPY --from=source /tmp/upgrade/basicswap/templates/offers.html /opt/basicswap/basicswap/templates/
 COPY --from=source /tmp/upgrade/basicswap/ui/page_offers.py /opt/basicswap/basicswap/ui/
@@ -22,3 +25,9 @@ COPY --from=source /tmp/upgrade/basicswap/network/nostr/client.py /opt/basicswap
 COPY --from=source /tmp/upgrade/basicswap/network/nostr/nostr.py /opt/basicswap/basicswap/network/nostr/nostr.py
 COPY --from=source /tmp/upgrade/basicswap/static/js/pages/offers-page.js /opt/basicswap/basicswap/static/js/pages/offers-page.js
 COPY --from=source /tmp/upgrade/tests/basicswap/test_nostr.py /opt/basicswap/tests/basicswap/test_nostr.py
+COPY --from=source /opt/basicswap/basicswap/static/js/modules/amm-template-validation.js /opt/basicswap/basicswap/static/js/modules/amm-template-validation.js
+COPY --from=source /opt/basicswap/basicswap/static/js/pages/amm-page.js /opt/basicswap/basicswap/static/js/pages/amm-page.js
+COPY --from=source /opt/basicswap/basicswap/static/js/pages/amm-tables.js /opt/basicswap/basicswap/static/js/pages/amm-tables.js
+COPY --from=source /opt/basicswap/basicswap/templates/amm.html /opt/basicswap/basicswap/templates/amm.html
+COPY --from=source /opt/basicswap/basicswap/ui/page_amm.py /opt/basicswap/basicswap/ui/page_amm.py
+COPY --from=source /opt/basicswap/tests/basicswap/test_amm_config_api.py /opt/basicswap/tests/basicswap/test_amm_config_api.py

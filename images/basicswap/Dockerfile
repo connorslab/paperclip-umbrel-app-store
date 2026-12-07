@@ -1,4 +1,4 @@
-ARG RUNTIME_IMAGE=ghcr.io/connorslab/basicswap-runtime:0.19.5-paperclip.7@sha256:5eeeb20e8b2de990b06fc17e37d6ac3aa7439257001ec05cb6f0d464ee4d4cc8
+ARG RUNTIME_IMAGE=ghcr.io/connorslab/basicswap-runtime:0.19.5-paperclip.9@sha256:4ceff3b0a8f0707890f87b0a956cb00b6da2f776a5dae3173c87b88101393a06
 FROM ${RUNTIME_IMAGE} AS runtime
 
 FROM runtime AS adapter
@@ -11,7 +11,13 @@ RUN mkdir /overlay && \
     sed -n 's|^--- a/||p' /tmp/umbrel.patch | xargs cp --parents -t /overlay && \
     patch -d /overlay -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch < /tmp/umbrel.patch
 COPY --chmod=0664 connections.py operator_web.py operator.html umbrel.py /overlay/opt/runtime/
-COPY --chmod=0664 umbrel_auth.py /overlay/opt/basicswap/basicswap/ui/
+COPY umbrel-tor.patch /tmp/umbrel-tor.patch
+RUN sed -n 's|^--- a/||p' /tmp/umbrel-tor.patch | xargs cp --parents --no-clobber -t /overlay && \
+    patch -d /overlay -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch < /tmp/umbrel-tor.patch
+COPY --chmod=0664 managed_tor.py umbrel_auth.py /overlay/opt/basicswap/basicswap/ui/
 
 FROM runtime
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends tor && rm -rf /var/lib/apt/lists/*
+USER 1000:1000
 COPY --from=adapter /overlay/opt/ /opt/

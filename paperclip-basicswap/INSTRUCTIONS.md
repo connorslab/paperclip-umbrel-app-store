@@ -14,10 +14,16 @@ For a custom LAN DNS alias, point the name to your Umbrel and add that exact hos
 
 ## BTC and XBT connections
 
+Inside BasicSwap, `localhost`, `127.0.0.1`, and `::1` refer to the app container. Choose the matching Fulcrum or Electrs preset for an installed Umbrel indexer. For a custom Electrum server, use its reachable LAN address and exported Electrum port in the native coin settings. Confirm the transport on that server: `:s` selects TLS and `:t` selects plain TCP. A port number alone selects TLS on ordinary LAN hosts.
+
 1. Open **Settings → Wallet connections and backup password**. Each coin has its own selector. Existing installs continue with their previous public Electrum settings until you choose another option.
 2. For a local index, choose the installed Fulcrum or Electrs variant that indexes that wallet’s chain. For **Local node (RPC)**, expand **Node RPC login** and enter the username and password from the node’s connection settings. Choose a node that supports wallets.
 3. Enter the Umbrel app password and select **Verify and save**. BasicSwap checks the chain at the fork height and, for RPC, checks wallet RPC access. A failed check preserves your previous selection.
 4. After active swaps finish, restart **BasicSwap** from its Umbrel app menu. For RPC, open the native coin settings, select **Full Node (RPC)** and follow BasicSwap’s migration and restart prompts. To return from active RPC, migrate the coin to **Light Wallet** first, restart BasicSwap, then select the desired Electrum server.
+
+## Outbound Tor
+
+In **Settings → Tor**, select **Enabled** and apply. Finish active swaps and restart **BasicSwap** from its Umbrel menu. Reopen Settings to check the current connection. This starts a private Tor client for the app. Public Electrum, Nostr, and the packaged Monero HTTPS relay can use Tor. Private LAN endpoints can use direct connections. The managed local Electrum presets require direct mode. To switch back, select **Disabled**, apply, and restart the app. If Tor cannot bootstrap and the UI is unavailable, enter `printf 'disabled\n' > /data/orderbook/umbrel-tor` in the BasicSwap server terminal and restart the app. Accessing the UI through an onion address is configured separately in Umbrel.
 
 ## Back up and restore
 

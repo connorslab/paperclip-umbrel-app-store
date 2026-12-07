@@ -1,0 +1,133 @@
+--- a/opt/runtime/service.py
++++ b/opt/runtime/service.py
+@@ -200,6 +200,8 @@
+         raise RuntimeError("Monero wallet transport unavailable.")
+ 
+     try:
++        from basicswap.ui import managed_tor
++        managed_tor.start(services, lambda: stopping)
+         run_args = native_start_args(start_relay)
+         pending = ROOT / ".web-password.pending"
+         if pending.is_file() and verify_rfc2440_password(json.loads(CONFIG.read_text())["client_auth_hash"], read_password(pending)):
+--- a/opt/runtime/setup_wallets.py
++++ b/opt/runtime/setup_wallets.py
+@@ -62,6 +62,9 @@
+ 
+ def remote_rpc(host, port, method, params=None):
+     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}).encode()
++    if "BSX_ACTIVE_TOR_PASSWORD" in os.environ:
++        from basicswap.ui.managed_tor import monero_rpc
++        return monero_rpc(host, port, body)
+     request = urllib.request.Request(f"{host}:{port}/json_rpc", data=body,
+                                      headers={"Content-Type": "application/json"})
+     with urllib.request.urlopen(request, timeout=15) as response:
+@@ -151,6 +154,8 @@
+         raise RuntimeError("Missing Nostr identity. Restore a complete backup.")
+     networks[0]["enabled"] = True
+     config.setdefault("session_timeout_minutes", 1440)
++    from basicswap.ui import managed_tor
++    managed_tor.configure(config)
+     config.setdefault("secure_cookies", False)
+     config.update(htmlhost="127.0.0.1", htmlport=12700, wshost="127.0.0.1", wsport=11700,
+                   wsclientport=12701, networks=networks, check_updates=False)
+--- a/opt/runtime/monero_relay.py
++++ b/opt/runtime/monero_relay.py
+@@ -1,5 +1,7 @@
+ """Package-private Monero wallet transport to the selected HTTPS daemon."""
+ import asyncio
++import os
++from basicswap.ui.managed_tor import HTTP_PROXY
+ import ssl
+ import sys
+ 
+@@ -39,7 +41,8 @@
+         result = None
+         try:
+             async with request.app[session_key].post(target.with_path(path), data=request.content,
+-                                                      headers=headers, allow_redirects=False) as reply:
++                                                      headers=headers, allow_redirects=False,
++                                                      proxy=HTTP_PROXY if "BSX_ACTIVE_TOR_PASSWORD" in os.environ else None) as reply:
+                 if 300 <= reply.status < 400:
+                     raise web.HTTPBadGateway()
+                 headers = {key: reply.headers[key] for key in ("Content-Type", "Content-Length", "Content-Encoding")
+--- a/opt/basicswap/basicswap/ui/page_settings.py
++++ b/opt/basicswap/basicswap/ui/page_settings.py
+@@ -221,10 +221,10 @@
+                 messages.append("Notification settings applied.")
+             elif have_data_entry(form_data, "apply_tor"):
+                 active_tab = "tor"
+-                # TODO: Detect if running in docker
+-                raise ValueError(
+-                    "TODO: If running in docker see doc/tor.md to enable/disable tor."
+-                )
++                from basicswap.ui import managed_tor
++                enabled = toBool(get_data_entry(form_data, "usetorproxy"))
++                managed_tor.save(enabled)
++                messages.append("Tor preference saved. Finish active swaps, then restart BasicSwap from Umbrel.")
+             elif have_data_entry(form_data, "apply_network_nostr"):
+                 active_tab = "networks"
+                 relays_text = get_data_entry_or(form_data, "nostr_relays", "")
+@@ -411,6 +411,8 @@
+                             clearnet_servers = get_data_entry_or(
+                                 form_data, "electrum_clearnet_" + name, ""
+                             ).strip()
++                            from basicswap.ui.managed_tor import check_electrum_hosts
++                            check_electrum_hosts(clearnet_servers)
+                             data["electrum_clearnet_servers"] = clearnet_servers
+                             onion_servers = get_data_entry_or(
+                                 form_data, "electrum_onion_" + name, ""
+@@ -674,8 +676,10 @@
+         if swap_client.tor_control_password is None
+         else swap_client.tor_control_password
+     )
++    from basicswap.ui import managed_tor
+     tor_settings = {
+-        "use_tor": swap_client.use_tor_proxy,
++        "use_tor": managed_tor.preference(swap_client.use_tor_proxy),
++        "active": swap_client.use_tor_proxy,
+         "proxy_host": swap_client.tor_proxy_host,
+         "proxy_port": swap_client.tor_proxy_port,
+         "control_password": html.escape(tor_control_password),
+--- a/opt/basicswap/basicswap/templates/settings.html
++++ b/opt/basicswap/basicswap/templates/settings.html
+@@ -228,7 +228,7 @@
+           <h5 class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-3">Clearnet</h5>
+           <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <textarea class="hover:border-blue-500 bg-gray-50 text-gray-900 appearance-none dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 dark:placeholder-gray-400 text-sm rounded-lg outline-none focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 focus:ring-1 focus:outline-none font-mono" name="electrum_clearnet_{{ c.name }}" id="electrum_clearnet_{{ c.name }}" rows="3" placeholder="electrum.blockstream.info:50002&#10;electrum.emzy.de:50002">{% if c.connection_type == 'electrum' %}{{ c.clearnet_servers_text }}{% endif %}</textarea>
+-           <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">One per line. Format: host:port[:s|t] - SSL unless :t is given. IPv6 as [addr]:port</p>
++           <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">One per line. Format: host:port[:s|t] - SSL unless :t is given. IPv6 as [addr]:port. On Umbrel, localhost is the BasicSwap container. For an installed indexer, use Wallet connections. For another server, enter its reachable address and Electrum port.</p>
+           </div>
+          </div>
+ 
+@@ -1286,30 +1286,7 @@
+            </svg>
+           </div>
+          </div>
+-         <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Enable Tor proxy for enhanced privacy</p>
+-        </div>
+-
+-        <div>
+-         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tor Proxy Host</label>
+-         <input type="text" class="hover:border-blue-500 bg-gray-50 text-gray-900 appearance-none dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 dark:placeholder-gray-400 text-sm rounded-lg outline-none focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 focus:ring-1 focus:outline-none" name="proxyhost" value="{{ tor_settings.proxy_host }}" placeholder="127.0.0.1">
+-        </div>
+-
+-        <div>
+-         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tor Proxy Port</label>
+-         <input type="text" class="hover:border-blue-500 bg-gray-50 text-gray-900 appearance-none dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 dark:placeholder-gray-400 text-sm rounded-lg outline-none focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 focus:ring-1 focus:outline-none" name="proxyport" value="{{ tor_settings.proxy_port }}" placeholder="9050">
+-        </div>
+-
+-        <div>
+-         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tor Control Port</label>
+-         <input type="text" class="hover:border-blue-500 bg-gray-50 text-gray-900 appearance-none dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 dark:placeholder-gray-400 text-sm rounded-lg outline-none focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 focus:ring-1 focus:outline-none" name="controlport" value="{{ tor_settings.control_port }}" placeholder="9051">
+-        </div>
+-
+-        <div class="md:col-span-2">
+-         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tor Control Password</label>
+-         <div class="max-w-md">
+-          <input type="password" class="hover:border-blue-500 bg-gray-50 text-gray-900 appearance-none dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 dark:placeholder-gray-400 text-sm rounded-lg outline-none focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 focus:ring-1 focus:outline-none" name="controlpwd" value="{{ tor_settings.control_password }}" placeholder="Enter password">
+-         </div>
+-         <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Password for Tor control interface (optional)</p>
++         <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Current connection: {{ "Tor" if tor_settings.active else "direct" }}. Apply your choice, then restart BasicSwap after active swaps finish. Umbrel’s browser onion address is managed separately.</p>
+         </div>
+ 
+        </div>

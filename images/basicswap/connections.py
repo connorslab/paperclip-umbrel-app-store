@@ -54,8 +54,13 @@ def save(coin, mode, user="", password=""):
     if coin not in COINS or mode not in LABELS:
         raise ValueError("Choose a wallet and a supported connection.")
     settings = load()
-    wallet = json.loads(CONFIG.read_text())["chainclients"][COINS[coin]]
+    config = json.loads(CONFIG.read_text())
+    wallet = config["chainclients"][COINS[coin]]
     entry = {"mode": mode}
+    if mode in INDEXES:
+        from basicswap.ui.managed_tor import preference
+        if preference(config.get("use_tor", False)):
+            raise ValueError("Disable the Tor preference before choosing a local Electrum preset.")
     if mode == "rpc":
         host, port = endpoint(NODES[coin])
         if user or password:
@@ -65,7 +70,7 @@ def save(coin, mode, user="", password=""):
         elif settings[coin].get("login"):
             login = rpc_login(coin)
         else:
-            raise ValueError("Enter the username and password from the node’s RPC connection settings.")
+            raise ValueError("Enter the username and password from the node's RPC connection settings.")
         NodeRPC(coin, login).verify()
         entry["login"] = login
     else:

@@ -4,7 +4,7 @@ The Dockerfile builds the linux/amd64 adapter from the [shared BasicSwap runtime
 
 ## Platform files
 
-The reference for this adapter is the published beta16 image at `sha256:c0d5ae2f87fefcb8ec2ecaa1627225162ed5d72d54ac2bee39a38162380f6cfc`. The common engine is `9cdff28993d790c9d901a42ff492052cdb65754d`. The unified diff contains only changes to files that exist in both trees.
+The reference for this adapter is the published beta17 image at `sha256:5929c522522027adfa5c0ef0bada1ca3d162a0a962c0f869130f729ff3726340`. The common engine is `1d3021cc4e03e04a987b3c20f9b5ef98a8ff57d6`. The unified diff contains only changes to files that exist in both trees.
 
 | Area | Shipped Umbrel behavior |
 | --- | --- |

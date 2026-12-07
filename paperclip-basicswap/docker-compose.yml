@@ -18,6 +18,7 @@ services:
       APP_PASSWORD: "${APP_PASSWORD:?Umbrel app password required}"
       APP_PUBLIC_PORT: "${APP_PROXY_PORT:?Umbrel app port required}"
       DEVICE_DOMAIN_NAME: "${DEVICE_DOMAIN_NAME:?Umbrel hostname required}"
+      DEVICE_MDNS_NAME: "${APP_PAPERCLIP_BASICSWAP_MDNS_NAME:-}"
       DEVICE_IP: "${APP_PAPERCLIP_BASICSWAP_DEVICE_IP:-}"
       APP_HIDDEN_SERVICE: "${APP_HIDDEN_SERVICE:-}"
       BSX_FULCRUM_HOST: "${APP_FULCRUM_NODE_IP:-}"

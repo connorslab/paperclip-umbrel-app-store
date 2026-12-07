@@ -10,6 +10,8 @@ The beta runs on Intel and AMD x86-64 Umbrels and supports atomic swaps between 
 
 After a restart the wallets stay locked until you sign in again or unlock them manually. If you previously set a separate website password, sign in with it, then use the default Umbrel app password or your wallet encryption password at **Unlock BasicSwap**.
 
+For a custom LAN DNS alias, point the name to your Umbrel and add that exact hostname on a line in `/data/basicswap-dns-aliases` using the BasicSwap app terminal. For example, enter `echo 'node.home.arpa' >> /data/basicswap-dns-aliases`, then open `http://node.home.arpa:38182/`. The gateway reads the file on each request. The device hostname, its short name, its advertised mDNS name and its configured LAN IP work automatically.
+
 ## BTC and XBT connections
 
 1. Open **Settings → Wallet connections and backup password**. Each coin has its own selector. Existing installs continue with their previous public Electrum settings until you choose another option.

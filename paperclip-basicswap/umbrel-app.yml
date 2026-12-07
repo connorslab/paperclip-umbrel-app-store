@@ -3,14 +3,14 @@ id: paperclip-basicswap
 name: BasicSwap
 tagline: Trade XBT across five atomic swap markets
 category: bitcoin
-version: "0.1.0-beta.17"
+version: "0.1.0-beta.18"
 port: 38182
 description: |-
   Trade Bitcoin Blake2b (XBT) with Bitcoin (BTC), Monero (XMR), Litecoin (LTC), ETH or USDC on Arc using atomic swaps. Browse and publish offers over Nostr. Your encrypted wallets and swap history stay on your Umbrel.
 
   This beta requires an Intel or AMD x86-64 Umbrel. BTC and XBT each support public Electrum, local Fulcrum or Electrs, and local node RPC. LTC uses Electrum. ETH and USDC use their respective network RPCs. A local Monero wallet connects to a remote HTTPS daemon. The internal Particl wallet stays offline.
 
-  Copy your app password from Show default credentials in the BasicSwap app menu. Use it to sign in and again to unlock the wallets.
+  Copy your app password from Show default credentials in the BasicSwap app menu. Enter it once on the BasicSwap sign-in page to unlock the trading wallets.
 developer: BasicSwap
 website: https://basicswapdex.com
 repo: https://github.com/connorslab/basicswap
@@ -23,4 +23,4 @@ path: ""
 defaultUsername: ""
 deterministicPassword: true
 releaseNotes: |-
-  The XBT light wallet tracks immature mining rewards and excludes them from swap funding until Knots allows them to be spent.
+  Signing in with the Umbrel app password now unlocks the wallets for all authenticated users. Wallets remain locked after a restart until an operator unlocks them. Existing credentials and encrypted backups continue to work.

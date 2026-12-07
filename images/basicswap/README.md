@@ -4,11 +4,11 @@ The Dockerfile builds the linux/amd64 adapter from the [shared BasicSwap runtime
 
 ## Platform files
 
-The reference for this adapter is the published beta17 image at `sha256:5929c522522027adfa5c0ef0bada1ca3d162a0a962c0f869130f729ff3726340`. The common engine is `1d3021cc4e03e04a987b3c20f9b5ef98a8ff57d6`. The unified diff contains only changes to files that exist in both trees.
+The reference for this adapter is the published beta18 image at `sha256:e12024fe8ee3a7b09365138057aed58e050ebfb6144772832d04143ceb0b874a`. The common engine is `1d3021cc4e03e04a987b3c20f9b5ef98a8ff57d6`. The unified diff contains only changes to files that exist in both trees.
 
 | Area | Shipped Umbrel behavior |
 | --- | --- |
-| Wallet setup and access | `setup_wallets.py` uses the generated app password on first install, supports the HTTP app proxy, and reads per-coin connection settings. `umbrel_auth.py` and `ui/page_encryption.py` support unlock with the wallet password or the Umbrel owner credential. |
+| Wallet setup and access | `setup_wallets.py` uses the generated app password on first install, supports the HTTP app proxy, and reads per-coin connection settings. `umbrel_auth.py` and `ui/page_encryption.py` unlock the wallets during interactive sign-in with the Umbrel app password. A separate website password grants web access only. Manual wallet unlock remains available. |
 | HTTP and WebSocket gateway | `umbrel.py` validates the device hostname, optional IP and onion address. `gateway.py` preserves the browser protocol, checks the signed-in session and serves the operator page. The summary and WebSocket managers use the relative `/ws` endpoint. |
 | Wallet connections and backups | `connections.py`, `electrum_settings.py` and `node_rpc.py` use Umbrel exports for full and pruned Electrum indexes and BTC/XBT RPC. `operator_web.py` and `operator.html` provide the authenticated forms and same-origin POST handling. The settings and unlock templates link to them. The engine RPC prompt points to Wallet connections. |
 

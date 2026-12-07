@@ -5,23 +5,22 @@ The beta runs on Intel and AMD x86-64 Umbrels and supports atomic swaps between 
 ## Open the app
 
 1. Install **BasicSwap** from the Paperclip community store and open it from your Umbrel dashboard.
-2. Choose **Show default credentials** in the app menu. Use the displayed app password to sign in to the BasicSwap website.
-3. At **Unlock BasicSwap**, enter that same app password again. You can also enter your wallet encryption password. Wallets lock again on service restart.
-4. Open **Wallets** and check the connections you intend to use before funding. Wait for the Monero wallet to catch up with its daemon.
+2. In the app menu, choose **Show default credentials**. Enter that password on the BasicSwap sign-in page. This unlocks the wallets for all signed-in users and lets enabled trading automation resume.
+3. Open **Wallets** and check your connections before funding. Wait for the Monero wallet to catch up with its daemon.
 
-If you previously changed your website password, sign in with your current website password. At the wallet unlock prompt, use the **default app password** displayed by Umbrel or your actual wallet password. Wallet unlock applies to all signed-in users.
+After a restart the wallets stay locked until you sign in again or unlock them manually. If you previously set a separate website password, sign in with it, then use the default Umbrel app password or your wallet encryption password at **Unlock BasicSwap**.
 
 ## BTC and XBT connections
 
-1. Open **Settings â†’ Wallet connections and backup password**. Each coin has its own selector. Existing installs continue with their previous public Electrum settings until you choose another option.
-2. For a local index, choose the installed Fulcrum or Electrs variant that indexes that walletâ€™s chain. For **Local node (RPC)**, expand **Node RPC login** and enter the username and password from the nodeâ€™s connection settings. Choose a node that supports wallets.
+1. Open **Settings → Wallet connections and backup password**. Each coin has its own selector. Existing installs continue with their previous public Electrum settings until you choose another option.
+2. For a local index, choose the installed Fulcrum or Electrs variant that indexes that wallet’s chain. For **Local node (RPC)**, expand **Node RPC login** and enter the username and password from the node’s connection settings. Choose a node that supports wallets.
 3. Enter the Umbrel app password and select **Verify and save**. BasicSwap checks the chain at the fork height and, for RPC, checks wallet RPC access. A failed check preserves your previous selection.
-4. After active swaps finish, restart **BasicSwap** from its Umbrel app menu. For RPC, open the native coin settings, select **Full Node (RPC)** and follow BasicSwapâ€™s migration and restart prompts. To return from active RPC, migrate the coin to **Light Wallet** first, restart BasicSwap, then select the desired Electrum server.
+4. After active swaps finish, restart **BasicSwap** from its Umbrel app menu. For RPC, open the native coin settings, select **Full Node (RPC)** and follow BasicSwap’s migration and restart prompts. To return from active RPC, migrate the coin to **Light Wallet** first, restart BasicSwap, then select the desired Electrum server.
 
 ## Back up and restore
 
-1. Sign in, unlock the wallets as described above, then open **Wallets â†’ Back up wallets â†’ Download encrypted backup**. Save `basicswap-wallet-recovery.asc`.
-2. In **Settings â†’ Wallet connections and backup password**, expand **Wallet backup password**, enter the Umbrel app password and select **Show wallet password**. Copy it and select **Hide password**. Store that wallet password separately. It decrypts the file even if your Umbrel becomes unavailable.
+1. Sign in, unlock the wallets as described above, then open **Wallets → Back up wallets → Download encrypted backup**. Save `basicswap-wallet-recovery.asc`.
+2. In **Settings → Wallet connections and backup password**, expand **Wallet backup password**, enter the Umbrel app password and select **Show wallet password**. Copy it and select **Hide password**. Store that wallet password separately. It decrypts the file even if your Umbrel becomes unavailable.
 3. On a trusted offline device, open the file with an OpenPGP app or run `gpg --decrypt basicswap-wallet-recovery.asc`. Enter the wallet password when prompted. Check that you can read the 24 words in order and the Monero restore height. If the height is missing, a Monero rescan can start at height zero.
 
 For a handwritten backup, run `bsx-admin recovery-phrase` in the private app terminal, confirm the prompt and record the numbered words. These are the master words BasicSwap uses to derive the packaged swap wallets.

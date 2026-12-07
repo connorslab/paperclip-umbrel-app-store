@@ -273,3 +273,38 @@
      config.update(htmlhost="127.0.0.1", htmlport=12700, wshost="127.0.0.1", wsport=11700,
                    wsclientport=12701, networks=networks, check_updates=False)
      origin_file = ROOT / "allowed-origins"
+--- a/opt/basicswap/basicswap/http_server.py
++++ b/opt/basicswap/basicswap/http_server.py
+@@ -730,6 +730,17 @@
+                 and verify_rfc2440_password(client_auth_hash, password)
+             ):
+                 session_id, cookie_header = self._create_session()
++                if not is_json_request and form_data.get("unlock_wallets") == ["1"]:
++                    from .ui.umbrel_auth import unlock_after_login
++                    try:
++                        unlock_after_login(swap_client, password)
++                    except Exception:
++                        swap_client.log.warning("Umbrel wallet unlock requires manual attention.")
++                        self.send_response(302)
++                        self.send_header("Location", "/unlock")
++                        self.send_header(cookie_header[0], cookie_header[1])
++                        self.end_headers()
++                        return b""
+ 
+                 if is_json_request:
+                     response_data = {"success": True, "session_id": session_id}
+--- a/opt/basicswap/basicswap/templates/login.html
++++ b/opt/basicswap/basicswap/templates/login.html
+@@ -3,9 +3,11 @@
+ {% block title_suffix %} - Login{% endblock %}
+ 
+ {% block heading %}Login Required{% endblock %}
+-{% block subtext %}Please enter the password to access BasicSwap.{% endblock %}
++{% block subtext %}Sign in with the app password from Umbrel to unlock the trading wallets for all users.{% endblock %}
+ 
+ {% block form_attrs %} action="/login"{% endblock %}
++
++{% block form_hidden_fields %}<input type="hidden" name="unlock_wallets" value="1">{% endblock %}
+ 
+ {% block submit_button %}
+ <button

@@ -26,10 +26,10 @@ jobs:
           run=(docker run --rm --network none --entrypoint python)
           "${run[@]}" -e PYTHONPATH=/opt/runtime:/opt/basicswap -v "$PWD/images/basicswap/tests:/qa:ro" localhost/basicswap-umbrel:qa -m unittest discover -s /qa
           "${run[@]}" localhost/basicswap-umbrel:qa -m unittest tests.basicswap.test_xbt_electrum_balance tests.basicswap.test_amm_config_api tests.basicswap.test_createoffers_state tests.basicswap.test_nostr_market tests.basicswap.test_rpc_params tests.basicswap.test_nostr_lock_release
-      - name: Compare packaged files with published beta25
+      - name: Compare packaged files with published beta30
         if: github.ref == 'refs/heads/packaging/shared-runtime'
         run: |
-          previous=ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.26@sha256:c9ada9fd18c622df9d6fe9a8820b2960c0f2ea29164392e756559acf02dfacf9
+          previous=ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.30@sha256:c74f51e8a0ff748aeaeca657440a2c0adbc5e8ecdf4a40e6bbb2bede89ba3904
           for image in "$previous" localhost/basicswap-umbrel:qa; do
             container=$(docker create "$image")
             dest="$RUNNER_TEMP/$container"

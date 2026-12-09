@@ -3,7 +3,7 @@ id: paperclip-basicswap
 name: BasicSwap
 tagline: Trade XBT across five atomic swap markets
 category: bitcoin
-version: "0.1.0-beta.30"
+version: "0.1.0-beta.31"
 port: 38182
 description: |-
   Trade Bitcoin Blake2b (XBT) with Bitcoin (BTC), Monero (XMR), Litecoin (LTC), ETH or USDC on Arc using atomic swaps. Browse and publish offers over Nostr. Your encrypted wallets and swap history stay on your Umbrel.
@@ -23,4 +23,4 @@ path: ""
 defaultUsername: ""
 deterministicPassword: true
 releaseNotes: >-
-  XBT now uses the BTCB2 integration and coin ID 22. Finish pending XBT swaps and revoke open XBT offers before upgrading. Existing wallets retain their original keys. Both peers need the new ID to trade together.
+  The XBT upgrade now expires unfunded bids that timed out before acceptance. If a swap still needs attention, the service log lists the blocking states and counts. Back up your service before updating.

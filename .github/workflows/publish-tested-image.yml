@@ -1,0 +1,32 @@
+name: Publish tested package image
+on:
+  push:
+    branches: [release/basicswap-umbrel-0.1.0-beta.31]
+    paths: [.github/workflows/publish-tested-image.yml]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARCHIVE: paperclip-basicswap-umbrel-0.1.0-beta.31-linux-amd64.oci.tar
+      IMAGE: ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.31
+    steps:
+      - name: Verify and publish tested image
+        run: |
+          set -euo pipefail
+          command -v skopeo || { sudo apt-get update -qq && sudo apt-get install -y skopeo; }
+          gh release download 'basicswap-umbrel-v0.1.0-beta.31' --repo 'connorslab/paperclip-umbrel-app-store' --pattern "$ARCHIVE"
+          echo '64381e805cc53fccc89724f31c66dce0c0372bce18375953db3ac3bd2f959340  paperclip-basicswap-umbrel-0.1.0-beta.31-linux-amd64.oci.tar' | sha256sum -c -
+          skopeo inspect --raw "oci-archive:$ARCHIVE" > manifest
+          echo '3c2793507b38ae96ba88a1ac71b8058b7a015c0e75cafd0ecff792c4d4733473  manifest' | sha256sum -c -
+          printf '%s' "$GH_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          if skopeo inspect --raw "docker://$IMAGE" > existing 2>/dev/null; then cmp manifest existing; fi
+          skopeo copy --preserve-digests "oci-archive:$ARCHIVE" "docker://$IMAGE"
+          skopeo inspect --raw "docker://$IMAGE" | cmp manifest -
+

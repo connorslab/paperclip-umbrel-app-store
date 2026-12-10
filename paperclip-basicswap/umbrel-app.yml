@@ -3,7 +3,7 @@ id: paperclip-basicswap
 name: BasicSwap
 tagline: Trade XBT across five atomic swap markets
 category: bitcoin
-version: "0.1.0-beta.36"
+version: "0.1.0-beta.37"
 port: 38182
 description: |-
   Trade Bitcoin Blake2b (XBT) with Bitcoin (BTC), Monero (XMR), Litecoin (LTC), ETH or USDC on Arc using atomic swaps. Browse and publish offers over Nostr. Your encrypted wallets and swap history stay on your Umbrel.
@@ -23,4 +23,4 @@ path: ""
 defaultUsername: ""
 deterministicPassword: true
 releaseNotes: >-
-  Smart Buy checks spendable Electrum outputs for Max and percentage bids, including before the first balance refresh. If Electrum is unavailable, the bid can be retried once the wallet is synced.
+  Fixes saving custom Electrum servers in the coin settings editor.

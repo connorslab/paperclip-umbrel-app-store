@@ -120,3 +120,12 @@ class ConnectionsTest(unittest.TestCase):
                 connections.save(coin, "public")
                 apply_node(coin, wallet, "public", self.root)
                 self.assertNotIn("rpcpassword", wallet)
+
+class ElectrumEditorTest(unittest.TestCase):
+    def test_custom_lan_endpoint_and_loopback(self):
+        from basicswap.ui.managed_tor import check_electrum_hosts
+
+        check_electrum_hosts("umbrel.lan:50004:t")
+        for host in ("localhost", "127.0.0.1", "[::1]"):
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, "points back"):
+                check_electrum_hosts(f"{host}:50004:t")

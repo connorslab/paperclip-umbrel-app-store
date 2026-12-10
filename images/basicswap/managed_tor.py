@@ -86,11 +86,11 @@ def monero_rpc(host, port, body):
 
 
 def check_electrum_hosts(entries):
-    from basicswap.interface.electrumx import parse_server_string
+    from basicswap.interface.electrumx import _parse_server_string
     for entry in entries.splitlines():
         if not entry.strip():
             continue
-        name = parse_server_string(entry)["host"].lower().rstrip(".")
+        name = _parse_server_string(entry)["host"].lower().rstrip(".")
         try:
             loopback = ipaddress.ip_address(name).is_loopback
         except ValueError:

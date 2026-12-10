@@ -9,28 +9,6 @@
              data = dict(data, manage_daemon=False)
 
          settings_changed = False
---- a/opt/basicswap/basicswap/static/js/modules/summary-manager.js
-+++ b/opt/basicswap/basicswap/static/js/modules/summary-manager.js
-@@ -312,7 +312,7 @@
-       webSocket.close();
-     }
-
--    const wsUrl = `wss://${window.location.host}/ws`;
-+    const wsUrl = "/ws";
-     webSocket = new WebSocket(wsUrl);
-
-     webSocket.onopen = () => {
---- a/opt/basicswap/basicswap/static/js/modules/websocket-manager.js
-+++ b/opt/basicswap/basicswap/static/js/modules/websocket-manager.js
-@@ -95,7 +95,7 @@
-                     return false;
-                 }
-
--                ws = new WebSocket(`wss://${window.location.host}/ws`);
-+                ws = new WebSocket("/ws");
-                 setupEventHandlers();
-
-                 const timeoutFn = () => {
 --- a/opt/basicswap/basicswap/templates/settings.html
 +++ b/opt/basicswap/basicswap/templates/settings.html
 @@ -22,6 +22,7 @@

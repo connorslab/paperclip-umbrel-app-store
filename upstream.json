@@ -11,7 +11,7 @@
   },
   "basicswap": {
     "repository": "https://github.com/connorslab/basicswap",
-    "commit": "1d3021cc4e03e04a987b3c20f9b5ef98a8ff57d6",
+    "commit": "d43d56963538834c6af8e3a614bd5dc16edf4b55",
     "runtime_repository": "https://github.com/connorslab/basicswap-docker",
     "umbrel_hotfix_source": "images/basicswap",
     "particl": "27.2.6.0",

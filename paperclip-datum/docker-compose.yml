@@ -5,12 +5,13 @@ services:
       APP_HOST: paperclip-datum_gateway_1
       APP_PORT: 7152
   gateway:
-    image: ghcr.io/connorslab/convoy-datum:1.1.3.2@sha256:029d1415963d90bc04dac2cb409af9d3edc83d6fefdee03924247a6b6b125fd8
+    image: ghcr.io/connorslab/convoy-datum:1.1.3.3@sha256:5f2bb3a2f0a35d8374c9a9c5ebd1b0362c6a6864f0842321527e6c3867135d11
     entrypoint:
-    - /usr/local/bin/datum_gateway
+    - /bin/sh
+    - -ec
     command:
-    - -c
-    - /app/conf/datum_gateway_config.json
+    - test -f /app/conf/.node-ready || { echo "Select a supported XBT Knots node in DATUM dependencies." >&2; exit
+      1; }; exec /usr/local/bin/datum_gateway -c /app/conf/datum_gateway_config.json
     user: 1000:1000
     restart: on-failure
     stop_grace_period: 30s

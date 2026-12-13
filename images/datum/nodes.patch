@@ -133,7 +133,7 @@
 +  enabled: async ({ effects }) => (await selectNode(effects)) === 'bitcoind',
 +  description: knotsDependencyDescription,
 +  metadata: {
-+    title: 'Bitcoin Knots (Horizon BLAKE2b)',
++    title: 'Bitcoin Knots (Horizon / Kilombino XBT)',
 +    icon: 'https://raw.githubusercontent.com/Horizon-btc/knots-startos/1ba33458ce1a735c3171c0dbebb7868c62f9472d/dep-icon.svg',
 +  },
 +  versionRange: '>=#knots:29.5.1:4',
@@ -146,13 +146,13 @@
 +  .addDependency(horizon)
 --- /dev/null
 +++ b/startos/node.ts
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,28 @@
 +import { sdk } from './sdk'
 +
 +type Effects = Parameters<typeof sdk.getServiceManifest>[0]
 +
 +// The official BTC node also uses the bitcoind id. Never mount its data.
-+export function isHorizon(m: {
++export function isXbtKnots(m: {
 +  packageRepo: string
 +  version: string
 +  volumes: readonly string[]
@@ -162,7 +162,8 @@
 +  const version = /^#knots:29\.5\.1:(\d+)$/.exec(m.version)
 +  return (
 +    (repo === 'https://github.com/horizon-btc/knots-startos' ||
-+      repo === 'https://github.com/retropex/knots-startos') &&
++      repo === 'https://github.com/retropex/knots-startos' ||
++      repo === 'https://github.com/kilombino/bitcoin-knots-startos') &&
 +    version !== null && Number(version[1]) >= 4
 +  )
 +}
@@ -171,6 +172,6 @@
 +  // A stopped Companion still owns the configuration. Do not switch on outages.
 +  if (await sdk.getServiceManifest(effects, 'knots-blake2b', Boolean).const())
 +    return 'knots-blake2b' as const
-+  const horizon = await sdk.getServiceManifest(effects, 'bitcoind', isHorizon).const()
++  const horizon = await sdk.getServiceManifest(effects, 'bitcoind', isXbtKnots).const()
 +  return horizon ? ('bitcoind' as const) : ('knots-blake2b' as const)
 +}

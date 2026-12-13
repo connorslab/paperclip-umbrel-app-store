@@ -2,15 +2,16 @@ manifestVersion: 1.1
 id: paperclip-datum
 category: bitcoin
 name: Paperclip DATUM
-version: 1.1.3.2
-tagline: Mine with Paperclip Pool and automatic solo fallback
-description: DATUM Gateway for BLAKE2b ASICs. Install the PaulsCode Knots (BLAKE2b) Companion first. Set a Bitcoin
-  address you control in Config before connecting your miners to port 23334. New installations prefer Paperclip
-  Pool. If the pool disconnects, your node supplies solo work. Use Show default credentials for the dashboard login.
+version: 1.1.3.3
+tagline: Mine XBT with Paperclip Pool and solo fallback
+description: Install an XBT Knots node first. In the Bitcoin dependency picker, select the PaulsCode Knots (BLAKE2b)
+  Companion, Horizon / Retropex Bitcoin Knots or Kilombino Bitcoin Knots. Standard Bitcoin Core and SHA256 Knots
+  cannot provide XBT work. In Config, enter your own payout address before connecting BLAKE2b miners to port 23334.
+  Paperclip Pool is the default with automatic solo fallback. Use Show default credentials for the dashboard login.
 developer: PaulsCode and Paperclip
 website: https://paperclip-xbt.xyz
 dependencies:
-- paulscode-knots-blake2b
+- bitcoin
 repo: https://github.com/connorslab/paperclip-umbrel-app-store
 support: https://github.com/connorslab/paperclip-umbrel-app-store/issues
 port: 21002
@@ -19,8 +20,8 @@ gallery: []
 path: ''
 defaultUsername: admin
 deterministicPassword: true
-releaseNotes: Redesigned Status with authenticated Paperclip payout links. Dashed lines bridge missing samples and
-  red marks show zero hashrate. Mining settings are unchanged.
+releaseNotes: Fixes the details page when the PaulsCode store is absent. Adds Horizon and Kilombino XBT node options
+  and preserves existing Companion selections.
 submitter: connorslab
 submission: https://github.com/connorslab/paperclip-umbrel-app-store
 widgets:

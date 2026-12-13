@@ -65,7 +65,7 @@ def startos(root):
         path.write_text(s)
     i18n = pkg/'manifest/i18n.ts'
     i18n.write_text("""const shortEn = 'Mine with Paperclip Pool and fall back to solo mining'
-const longEn = 'DATUM Gateway for BLAKE2b ASICs. Use the PaulsCode Knots (BLAKE2b) Companion or Horizon Knots for XBT (29.5.1 revision 4 or later in that series). The Companion takes priority if both are installed. Set your own payout address before starting. New installs use Paperclip Pool with solo fallback.'
+const longEn = 'DATUM Gateway for BLAKE2b ASICs. Use the PaulsCode Knots (BLAKE2b) Companion or Horizon or Kilombino Knots for XBT (29.5.1 revision 4 or later in that series). The Companion takes priority if both are installed. Set your own payout address before starting. New installs use Paperclip Pool with solo fallback.'
 
 """+'export const short =' + i18n.read_text().split('export const short =',1)[1])
     info = pkg/'versions/current.ts'
@@ -73,7 +73,7 @@ const longEn = 'DATUM Gateway for BLAKE2b ASICs. Use the PaulsCode Knots (BLAKE2
     if upstream_version.split(':')[0] != pins['startos_version'].split(':')[0]:
         raise ValueError('Review the new upstream version and migrations before updating pins.json')
     change(info,("version: '"+upstream_version+"'", "version: '"+pins['startos_version']+"'"))
-    notes = "Adds Horizon Knots support for XBT. Existing PaulsCode nodes keep priority, including during a node restart. Mining and payout settings are unchanged."
+    notes = "Adds Horizon and Kilombino Knots support for XBT. Existing PaulsCode nodes keep priority, including during a node restart. Mining and payout settings are unchanged."
     info.write_text(re.sub(r'const notes =.*?export const current', "const notes = '"+notes+"'\n\nexport const current", info.read_text(),flags=re.S))
     for name in ('README.md','instructions.md'):
         shutil.copy(root/name,root/('upstream-'+name))

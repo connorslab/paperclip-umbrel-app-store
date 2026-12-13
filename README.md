@@ -1,14 +1,24 @@
 # Paperclip community store
 
-Add https://github.com/connorslab/paperclip-umbrel-app-store in Umbrel’s Community App Stores.
+Add `https://github.com/connorslab/paperclip-umbrel-app-store` in Umbrel’s **Community App Stores**, then open **Paperclip Beta**.
 
-- **[BasicSwap](paperclip-basicswap/INSTRUCTIONS.md)** pairs Bitcoin Blake2b (XBT) with Bitcoin (BTC), Monero (XMR), Litecoin (LTC), ETH or USDC on Arc for on-chain atomic swaps. The x86-64 beta uses Nostr for the order book and keeps the encrypted wallets on your Umbrel.
-- **[Paperclip DATUM](images/datum/README.md)** uses the PaulsCode BLAKE2b Companion with a local Paperclip dashboard, live hashrate chart and solo failover.
-- **Paperclip Wallet Beta**: on-chain, Ark and Lightning wallet preset to https://ark.paperclippool.xyz, with automatic VTXO maintenance and a bundled optional pruned-node adapter. The production Ark server is open in beta; check live status before funding.
+## Available apps
+
+GitHub marks one release as Latest for the whole repository. Each app has its own version in the linked Umbrel manifest.
+
+| App and setup guide | What it does | Store listing |
+| --- | --- | --- |
+| [Paperclip DATUM](images/datum/README.md) | Mine XBT using the PaulsCode Knots Companion. Track hashrate, check active Paperclip payouts and fall back to solo mining. | [DATUM manifest](paperclip-datum/umbrel-app.yml) |
+| [BasicSwap](paperclip-basicswap/INSTRUCTIONS.md) | Swap XBT for BTC, XMR, LTC, ETH or USDC on Arc. The x86-64 beta uses Nostr for the order book and keeps encrypted wallets on your Umbrel. | [BasicSwap manifest](paperclip-basicswap/umbrel-app.yml) |
+| [Paperclip Wallet Beta](paperclip-wallet/INSTRUCTIONS.md) | Use on-chain, Ark and Lightning payments with automatic VTXO maintenance and an optional pruned node. Check service status before funding the beta. | [Wallet manifest](paperclip-wallet/umbrel-app.yml) |
 
 All apps appear under Bitcoin. Mining images passed amd64 and arm64 builds, upstream tests, and startup/API checks. Wallet images passed startup checks on both architectures. App and image versions are pinned in each Compose file.
 
+## Paperclip DATUM
+
 Install the [PaulsCode community store](https://github.com/paulscode/umbrel-store) and its Knots (BLAKE2b) Companion before installing or updating Paperclip DATUM. The gateway reads its RPC settings directly from `paulscode-knots-blake2b`. A generic Bitcoin provider is insufficient.
+
+Open **Status** to see live hashrate. **View Paperclip payouts** appears while connected to Paperclip Pool with a valid payout address and a connected miner that submitted an accepted share within the last three minutes. Sign in using your DATUM credentials and choose an address to view its history.
 
 The former `paperclip-bitcoin-knots` app is no longer offered in this catalog. This does not uninstall an existing node or move its data. Back up and explicitly migrate an existing installation before selecting its replacement. Do not run duplicate gateways on port 23334. Existing wallet connections remain saved separately; never uninstall a node that still serves a wallet.
 

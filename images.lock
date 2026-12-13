@@ -1,3 +1,3 @@
 ghcr.io/connorslab/bitcoin-knots-blake2b@sha256:a2444fa34b84a520566dee767d5158ffe66f2a4afcf05b2b6c8f6c50159bfc29
-ghcr.io/connorslab/convoy-datum:1.1.3.1@sha256:f60c8380b2f0804a77b909ea1dd09a873133be36cb8f189789f8d405085a616d
+ghcr.io/connorslab/convoy-datum:1.1.3.2@sha256:029d1415963d90bc04dac2cb409af9d3edc83d6fefdee03924247a6b6b125fd8
 ghcr.io/connorslab/paperclip-basicswap-umbrel:0.1.0-beta.42@sha256:c57c73759a1a10aea678d380ecdd6cbdcc08ab53a1b2f4f87ea8cde41ee6c645

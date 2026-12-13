@@ -1,6 +1,6 @@
 # Paperclip DATUM
 
-On **Status**, choose **View Paperclip payouts** while connected to Paperclip Pool. Sign in with the dashboard credentials, then choose a payout address to open the pool site. Miners that override the gateway address are listed by their login address. The graph records while Status is visible. Dashed lines bridge missing samples and red marks show measured zeroes.
+On **Status**, choose **View Paperclip payouts** while connected to Paperclip Pool. The button appears once a connected miner has an accepted share and hides after three minutes without accepted work. Sign in with the dashboard credentials, then choose a payout address to open the pool site. Miners that override the gateway address are listed by their login address. The graph records while Status is visible. Dashed lines bridge missing samples and red marks show measured zeroes.
 
 Install the PaulsCode Bitcoin Knots (BLAKE2b) Companion and let it sync. Use **Set Payout Address** to supply a Bitcoin address you control before starting. No payout address is bundled.
 

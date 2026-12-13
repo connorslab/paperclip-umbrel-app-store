@@ -10,37 +10,43 @@ static bool paperclip_active(void) {
         !memcmp(expected.pk_x25519, pool_keys.pk_x25519, sizeof(expected.pk_x25519));
 }
 
+// A standby miner can stay subscribed without doing work. Use the dashboard's
+// three-minute activity window. The public check never returns an address.
+static bool paperclip_miners(json_t *addresses) {
+    if (!global_stratum_app || !paperclip_active()) return false;
+    const uint64_t now = current_time_millis();
+    for (int t = 0; t < global_stratum_app->max_threads; ++t) {
+        for (int c = 0; c < global_stratum_app->max_clients_thread; ++c) {
+            const T_DATUM_CLIENT_DATA *client = &global_stratum_app->datum_threads[t].client_data[c];
+            const T_DATUM_MINER_DATA *miner = client->app_client_data;
+            if (client->fd <= 0 || !miner || !miner->subscribed ||
+                !miner->share_count_accepted || now - miner->stats.last_share_tsms >= 180000) continue;
+            // Mirror the gateway's username rules and Prime's first-dot split.
+            char name[sizeof(miner->last_auth_username)];
+            memcpy(name, miner->last_auth_username, sizeof(name));
+            name[sizeof(name)-1] = 0;
+            name[strcspn(name, ".")] = 0;
+            const char *address = datum_config.datum_pool_pass_full_users && name[0]
+                ? name : datum_config.mining_pool_address;
+            unsigned char script[64];
+            if (!addr_2_output_script(address, script, sizeof(script))) continue;
+            if (!addresses) return true;
+            json_object_set_new(addresses, address, json_true());
+            if (!datum_config.datum_pool_pass_full_users) return true;
+        }
+    }
+    return addresses && json_object_size(addresses);
+}
+
 static bool paperclip_status(struct buf *buf, const T_DATUM_API_DASH_VARS *stats) {
-    return buf_strcat(buf, stats->sjob && paperclip_active() ? "1" : "0");
+    return buf_strcat(buf, stats->sjob && paperclip_miners(NULL) ? "1" : "0");
 }
 
 // Called only after the Clients handler has authenticated the viewer.
 static enum MHD_Result paperclip_payouts(struct MHD_Connection *connection) {
-    if (!paperclip_active()) return datum_api_do_error(connection, MHD_HTTP_CONFLICT);
     json_t *addresses = json_object();
     if (!addresses) return MHD_NO;
-    unsigned char script[64];
-    if (!datum_config.datum_pool_pass_full_users) {
-        const char *address = datum_config.mining_pool_address;
-        if (addr_2_output_script(address, script, sizeof(script)))
-            json_object_set_new(addresses, address, json_true());
-    } else if (global_stratum_app) {
-        // Match the gateway's username rules and Prime's split at the first dot.
-        for (int t = 0; t < global_stratum_app->max_threads; ++t) {
-            for (int c = 0; c < global_stratum_app->max_clients_thread; ++c) {
-                const T_DATUM_CLIENT_DATA *client = &global_stratum_app->datum_threads[t].client_data[c];
-                const T_DATUM_MINER_DATA *miner = client->app_client_data;
-                if (client->fd <= 0 || !miner || !miner->subscribed) continue;
-                char name[sizeof(miner->last_auth_username)];
-                memcpy(name, miner->last_auth_username, sizeof(name));
-                name[sizeof(name)-1] = 0;
-                name[strcspn(name, ".")] = 0;
-                const char *address = name[0] ? name : datum_config.mining_pool_address;
-                if (!json_object_get(addresses, address) && addr_2_output_script(address, script, sizeof(script)))
-                    json_object_set_new(addresses, address, json_true());
-            }
-        }
-    }
+    paperclip_miners(addresses);
     char *body = json_dumps(addresses, JSON_COMPACT);
     json_decref(addresses);
     if (!body) return MHD_NO;

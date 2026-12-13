@@ -19,7 +19,7 @@
       if (signal.aborted) return;
       note.textContent = addresses.length ?
         'Choose an address to open its payout history on pool.paperclip-xbt.xyz.' :
-        'No payout address found. Check the connected miners and their usernames in Clients.';
+        'No active Paperclip miners found. Check the pool connection and recent shares in Clients.';
       for (const address of addresses) {
         const link = document.createElement('a');
         link.href = 'https://pool.paperclip-xbt.xyz/address/#address=' + encodeURIComponent(address);

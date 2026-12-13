@@ -1,0 +1,176 @@
+--- a/startos/main.ts
++++ b/startos/main.ts
+@@ -8,16 +8,13 @@
+   rpcPort as knotsRpcPort,
+ } from 'knots-blake2b-startos/startos/utils'
+ import { bounded, unanswered } from './boundedCheck'
++import { selectNode } from './node'
+ import { sdk } from './sdk'
+ import { dataDir, knotsMountpoint, stratumPort, uiPort } from './utils'
+ 
+ /** The largest power of two not above `n` (and at least 1). */
+ const floorPowerOfTwo = (n: number) =>
+   2 ** Math.floor(Math.log2(Math.max(1, Math.floor(n))))
+-
+-// The node's stable contract. Its *internal* port and host id are what may be
+-// relied on; its external port is assigned at runtime and must never be assumed.
+-const KNOTS_PKG = 'knots-blake2b'
+ 
+ /**
+  * Pull one figure off the gateway's status page.
+@@ -50,16 +47,18 @@
+ 
+ function watchForStaleMount(
+   effects: Parameters<Parameters<typeof sdk.setupMain>[0]>[0]['effects'],
++  nodeId: 'bitcoind' | 'knots-blake2b',
+   cookiePath: string,
+   seen: string | null,
+ ) {
++  const check = nodeId === 'bitcoind' ? 'bitcoind' : 'node'
+   let checked: string | null | undefined
+   utils.Watchable.combine(
+     effects,
+-    [sdk.getStatus(effects, { packageId: KNOTS_PKG })],
++    [sdk.getStatus(effects, { packageId: nodeId })],
+     ([status]) => ({
+       started: status?.started ?? null,
+-      ready: status?.health?.node?.result === 'success',
++      ready: status?.health?.[check]?.result === 'success',
+     }),
+     (a, b) => a.started === b.started && a.ready === b.ready,
+   ).onChange(async (now) => {
+@@ -78,15 +77,15 @@
+       checked = now.started
+       return { cancel: false }
+     }
+-    const again = await effects.getStatus({ packageId: KNOTS_PKG })
++    const again = await effects.getStatus({ packageId: nodeId })
+     if (
+       again?.started !== now.started ||
+-      again?.health?.node?.result !== 'success'
++      again?.health?.[check]?.result !== 'success'
+     )
+       return { cancel: false }
+ 
+     console.info(
+-      `${KNOTS_PKG} started at ${now.started} and its RPC is ready, but its ` +
++      `${nodeId} started at ${now.started} and its RPC is ready, but its ` +
+         'new RPC cookie has not reached the gateway; restarting to mount ' +
+         'its data again',
+     )
+@@ -99,15 +98,16 @@
+ export const main = sdk.setupMain(async ({ effects }) => {
+   console.info(i18n('Starting Datum Gateway (BLAKE2b) Companion'))
+ 
++  const nodeId = await selectNode(effects)
+   // Resolve the node over the LXC bridge from its binding's own address list.
+   // Not `net.assignedPort`, which silently resolves null the day the dependency
+   // changes how it binds. `.const()` rather than `.once()` so this heals if the
+   // node is installed after us.
+   const rpcAddr = await sdk.host
+     .getBridgeAddress(effects, {
+-      packageId: KNOTS_PKG,
++      packageId: nodeId,
+       hostId: knotsRpcHostId,
+-      internalPort: knotsRpcPort,
++      internalPort: nodeId === 'bitcoind' ? 8332 : knotsRpcPort,
+       ssl: false,
+     })
+     .const()
+@@ -122,8 +122,8 @@
+   // restarts this onto the right volume. Both are mounted at the same place,
+   // with the cookie at the root.
+   const nodeVolume = await sdk
+-    .getServiceManifest(effects, KNOTS_PKG, (m) =>
+-      m?.volumes.includes('public') ? ('public' as const) : ('main' as const),
++    .getServiceManifest(effects, nodeId, (m) =>
++      nodeId === 'knots-blake2b' && m?.volumes.includes('public') ? ('public' as const) : ('main' as const),
+     )
+     .const()
+ 
+@@ -141,8 +141,8 @@
+       // official Datum package authenticates against the official Bitcoin
+       // package, and it means neither side has to generate, store or hand
+       // around an RPC secret.
+-      .mountDependency<typeof knotsManifest>({
+-        dependencyId: KNOTS_PKG,
++      .mountDependency<Omit<typeof knotsManifest, 'id'> & { id: typeof nodeId }>({
++        dependencyId: nodeId,
+         volumeId: nodeVolume,
+         subpath: null,
+         mountpoint: knotsMountpoint,
+@@ -179,7 +179,7 @@
+   // before its RPC answers, so a live mount shows it by then, and the cookie
+   // watch above has already rerun this; a node that never gets ready is left
+   // alone.
+-  watchForStaleMount(effects, `${rootfs}${knotsMountpoint}/.cookie`, cookie)
++  watchForStaleMount(effects, nodeId, `${rootfs}${knotsMountpoint}/.cookie`, cookie)
+ 
+   const store = await storeJson.read().const(effects)
+ 
+--- a/startos/dependencies.ts
++++ b/startos/dependencies.ts
+@@ -1,10 +1,9 @@
+ import { knotsDependencyDescription } from './manifest/i18n-dependency'
+ import { sdk } from './sdk'
++import { selectNode } from './node'
+ 
+-// MUST be our node, not the official `bitcoind`. Depending on `bitcoind`
+-// would bind this gateway to the user's mainnet node and generate templates
+-// for the wrong chain. This is a correctness requirement, not a naming one.
+-const knots = sdk.Dependency.required('knots-blake2b', {
++const knots = sdk.Dependency.optional('knots-blake2b', {
++  enabled: async ({ effects }) => (await selectNode(effects)) === 'knots-blake2b',
+   description: knotsDependencyDescription,
+   metadata: {
+     title: 'Bitcoin Knots (BLAKE2b) Companion',
+@@ -67,4 +66,18 @@
+   // wants it. This package simply no longer points at it.
+ })
+ 
+-export const dependencies = sdk.Dependencies.of().addDependency(knots)
++const horizon = sdk.Dependency.optional('bitcoind', {
++  enabled: async ({ effects }) => (await selectNode(effects)) === 'bitcoind',
++  description: knotsDependencyDescription,
++  metadata: {
++    title: 'Bitcoin Knots (Horizon BLAKE2b)',
++    icon: 'https://raw.githubusercontent.com/Horizon-btc/knots-startos/1ba33458ce1a735c3171c0dbebb7868c62f9472d/dep-icon.svg',
++  },
++  versionRange: '>=#knots:29.5.1:4',
++  kind: 'running',
++  healthChecks: ['bitcoind'],
++})
++
++export const dependencies = sdk.Dependencies.of()
++  .addDependency(knots)
++  .addDependency(horizon)
+--- /dev/null
++++ b/startos/node.ts
+@@ -0,0 +1,27 @@
++import { sdk } from './sdk'
++
++type Effects = Parameters<typeof sdk.getServiceManifest>[0]
++
++// The official BTC node also uses the bitcoind id. Never mount its data.
++export function isHorizon(m: {
++  packageRepo: string
++  version: string
++  volumes: readonly string[]
++} | null) {
++  if (!m || !m.volumes.includes('main')) return false
++  const repo = m.packageRepo.toLowerCase().replace(/(\.git|\/)$/, '')
++  const version = /^#knots:29\.5\.1:(\d+)$/.exec(m.version)
++  return (
++    (repo === 'https://github.com/horizon-btc/knots-startos' ||
++      repo === 'https://github.com/retropex/knots-startos') &&
++    version !== null && Number(version[1]) >= 4
++  )
++}
++
++export async function selectNode(effects: Effects) {
++  // A stopped Companion still owns the configuration. Do not switch on outages.
++  if (await sdk.getServiceManifest(effects, 'knots-blake2b', Boolean).const())
++    return 'knots-blake2b' as const
++  const horizon = await sdk.getServiceManifest(effects, 'bitcoind', isHorizon).const()
++  return horizon ? ('bitcoind' as const) : ('knots-blake2b' as const)
++}

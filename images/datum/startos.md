@@ -2,7 +2,9 @@
 
 On **Status**, choose **View Paperclip payouts** while connected to Paperclip Pool. The button appears once a connected miner has an accepted share and hides after three minutes without accepted work. Sign in with the dashboard credentials, then choose a payout address to open the pool site. Miners that override the gateway address are listed by their login address. The graph records while Status is visible. Dashed lines bridge missing samples and red marks show measured zeroes.
 
-Install the PaulsCode Bitcoin Knots (BLAKE2b) Companion and let it sync. Use **Set Payout Address** to supply a Bitcoin address you control before starting. No payout address is bundled.
+Install one supported XBT node and let it sync. Use the PaulsCode Bitcoin Knots (BLAKE2b) Companion or Horizon Knots for XBT (29.5.1 revision 4 or later in the 29.5.1 series). If both are installed, DATUM uses the Companion even while it is restarting. Ordinary Bitcoin Core and SHA256 Knots cannot supply XBT work.
+
+Use **Set Payout Address** to supply a Bitcoin address you control before starting. No payout address is bundled.
 
 Connect a compatible BLAKE2b ASIC to the Stratum address shown by StartOS. The preferred port is 23338. Check the assigned port if another service uses it. Open the dashboard through StartOS and use the service actions to edit settings. The Config tab is read-only on StartOS. Use the dashboard password for protected pages.
 

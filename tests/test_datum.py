@@ -40,7 +40,10 @@ class Companion(unittest.TestCase):
     def test_manifest(self):
         app=yaml.safe_load((APP/'umbrel-app.yml').read_text())
         services=yaml.safe_load((APP/'docker-compose.yml').read_text())['services']
-        self.assertEqual(app['dependencies'],['paulscode-knots-blake2b'])
+        # The community details view must resolve every dependency even if
+        # the user has only added Paperclip alongside the built-in store.
+        self.assertEqual(app['dependencies'],['bitcoin'])
+        self.assertIn('.node-ready',services['gateway']['command'][0])
         self.assertEqual(app['id'],'paperclip-datum')
         self.assertTrue(app['icon'].endswith('/main/paperclip-datum/icon.png'))
         self.assertTrue((APP/'icon.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
@@ -91,6 +94,55 @@ class Companion(unittest.TestCase):
         self.old.write_text('{')
         self.launch(False)
         self.assertFalse(self.config.exists())
+
+    def test_legacy_provider_upgrade(self):
+        manifest=self.root/'umbrel-app.yml'
+        settings=self.root/'settings.yml'
+        manifest.write_text('dependencies: [paulscode-knots-blake2b]\n')
+        def migrate():
+            subprocess.run(['bash','-euc','source "$1"','test',APP/'exports.sh'],
+                           env=dict(self.env,EXPORTS_APP_DIR=str(self.root)),check=True)
+        migrate()
+        self.assertEqual(yaml.safe_load(settings.read_text())['dependencies']['bitcoin'],
+                         'paulscode-knots-blake2b')
+        self.assertEqual(self.launch()['bitcoind']['rpcurl'],'10.21.21.62:18443')
+        settings.write_text('other: saved\ndependencies: {paulscode-knots-blake2b: paulscode-knots-blake2b}\n')
+        migrate()
+        result=yaml.safe_load(settings.read_text())
+        self.assertEqual(result['other'],'saved')
+        self.assertEqual(result['dependencies']['bitcoin'],'paulscode-knots-blake2b')
+        settings.write_text('dependencies: {bitcoin: btc-bitcoinknots}\n')
+        migrate()
+        self.assertEqual(yaml.safe_load(settings.read_text())['dependencies']['bitcoin'],'btc-bitcoinknots')
+        settings.unlink()
+        manifest.write_text('dependencies: [bitcoin]\n')
+        migrate()
+        self.assertFalse(settings.exists())
+
+    def test_provider_selection(self):
+        settings=self.root/'settings.yml'
+        ready=self.config.parent/'.node-ready'
+        # Include conflicting generic values and leave PaulsCode exports present.
+        self.env.update(APP_BITCOIN_RPC_USER='unrelated',APP_BITCOIN_RPC_PASS='wrong-chain')
+        for name,prefix,host,port in [
+            ('btc-bitcoinknots','APP_BITCOIN_KNOTS','10.21.21.7','9332'),
+            ('kilombino-bitcoin-knots','APP_KILOMBINO_KNOTS','10.21.21.90','18453'),
+        ]:
+            settings.write_text(f'dependencies: {{bitcoin: {name}}}\n')
+            for key,value in [('NODE_IP',host),('RPC_PORT',port),('RPC_USER',name),('RPC_PASS','test$pass')]:
+                self.env[prefix+'_'+key]=value
+            node=self.launch()['bitcoind']
+            self.assertEqual(node['rpcuser'],name)
+            self.assertEqual(node['rpcpassword'],'test$pass')
+            self.assertEqual(node['rpcurl'],host+':'+port)
+            self.assertTrue(ready.exists())
+            del self.env[prefix+'_RPC_PASS']
+            self.launch(False)
+            self.assertFalse(ready.exists())
+        for name in ('bitcoin','bitcoin-knots','other-node'):
+            settings.write_text(f'dependencies: {{bitcoin: {name}}}\n')
+            self.launch(False)
+            self.assertFalse(ready.exists())
 
     def test_requires_companion(self):
         del self.env['APP_KNOTS_BLAKE2B_RPC_PASS']

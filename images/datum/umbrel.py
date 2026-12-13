@@ -12,17 +12,19 @@ def assemble(source, pool, digest, version, upstream_version):
     app = root/'paperclip-datum'
     (app/'hooks').mkdir(exist_ok=True,parents=True)
     shutil.copyfile(source/'icon.png', app/'icon.png')
+    shutil.copyfile(Path(__file__).with_name('exports.sh'), app/'exports.sh')
     manifest = yaml.safe_load((source/'umbrel-app.yml').read_text())
     assert manifest['dependencies'] == ['paulscode-knots-blake2b']
     assert manifest['widgets'][0]['endpoint'] == 'gateway:7152/umbrel-api'
     repo = 'https://github.com/connorslab/paperclip-umbrel-app-store'
     manifest.update(id=app.name, name='Paperclip DATUM', port=21002,
-        tagline='Mine with Paperclip Pool and automatic solo fallback',
-        description='DATUM Gateway for BLAKE2b ASICs. Install the PaulsCode Knots (BLAKE2b) Companion first. Set a Bitcoin address you control in Config before connecting your miners to port 23334. New installations prefer Paperclip Pool. If the pool disconnects, your node supplies solo work. Use Show default credentials for the dashboard login.',
+        dependencies=['bitcoin'],
+        tagline='Mine XBT with Paperclip Pool and solo fallback',
+        description='Install an XBT Knots node first. In the Bitcoin dependency picker, select the PaulsCode Knots (BLAKE2b) Companion, Horizon / Retropex Bitcoin Knots or Kilombino Bitcoin Knots. Standard Bitcoin Core and SHA256 Knots cannot provide XBT work. In Config, enter your own payout address before connecting BLAKE2b miners to port 23334. Paperclip Pool is the default with automatic solo fallback. Use Show default credentials for the dashboard login.',
         developer='PaulsCode and Paperclip', submitter='connorslab', submission=repo,
         repo=repo, website='https://paperclip-xbt.xyz', support=repo+'/issues',
         icon=repo.replace('github.com','raw.githubusercontent.com')+'/main/paperclip-datum/icon.png',
-        gallery=[], releaseNotes='Redesigned Status with authenticated Paperclip payout links. Dashed lines bridge missing samples and red marks show zero hashrate. Mining settings are unchanged.')
+        gallery=[], releaseNotes='Fixes the details page when the PaulsCode store is absent. Adds Horizon and Kilombino XBT node options and preserves existing Companion selections.')
     def dump(name, data):
         (app/name).write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=110))
     compose = yaml.safe_load((source/'docker-compose.yml').read_text())
@@ -39,6 +41,9 @@ def assemble(source, pool, digest, version, upstream_version):
     dump('umbrel-app.yml',manifest)
     gateway['image']='ghcr.io/connorslab/convoy-datum:'+version+'@'+digest
     gateway['ports']=['23334:23334']
+    # Umbrel ignores unsuccessful pre-start hooks. Do not reuse stale credentials.
+    gateway['entrypoint']=['/bin/sh','-ec']
+    gateway['command']=['test -f /app/conf/.node-ready || { echo "Select a supported XBT Knots node in DATUM dependencies." >&2; exit 1; }; exec /usr/local/bin/datum_gateway -c /app/conf/datum_gateway_config.json']
     dump('docker-compose.yml',compose)
     lock = root/'images.lock'
     rows = lock.read_text().splitlines()
@@ -65,6 +70,11 @@ esac
 '''+marker)
     text=text.replace('jq --arg key "$CONVOY_POOL_PUBKEY"', 'jq --arg key "$DEFAULT_POOL_PUBKEY"')
     text=text.replace("Setting Convoy's pool public key, which is the one this chain needs.",'Setting the default pool key.')
+    text=text.replace('DESIRED_OWNER="1000:1000"', 'DESIRED_OWNER="1000:1000"\nrm -f "$APP_DATA_DIR/data/settings/.node-ready"')
+    begin=text.index('# The node app exports')
+    end=text.index('\n\n',text.index('   "$DATUM_CONFIG_FILE" >',begin))
+    text=text[:begin]+Path(__file__).with_name('provider.sh').read_text()+text[end:]
+    text+='\ntouch "$APP_DATA_DIR/data/settings/.node-ready"\n'
     hook=app/'hooks/pre-start'
     hook.write_text(text)
     hook.chmod(0o755)

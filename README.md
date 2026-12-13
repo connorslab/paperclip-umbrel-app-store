@@ -16,7 +16,7 @@ All apps appear under Bitcoin. Mining images passed amd64 and arm64 builds, upst
 
 ## Paperclip DATUM
 
-Install the [PaulsCode community store](https://github.com/paulscode/umbrel-store) and its Knots (BLAKE2b) Companion before installing or updating Paperclip DATUM. The gateway reads its RPC settings directly from `paulscode-knots-blake2b`. A generic Bitcoin provider is insufficient.
+Install a supported XBT node first. In DATUM’s **Bitcoin** dependency picker, choose the node from the matching community store. Use [PaulsCode](https://github.com/paulscode/umbrel-store) Knots (BLAKE2b) Companion, [Horizon / Retropex](https://github.com/Horizon-btc/Bitcoin-store) Bitcoin Knots or [Kilombino](https://github.com/Kilombino/umbrel-store) Bitcoin Knots. Existing Companion installations keep their selection on upgrade. The standard Bitcoin Core and SHA256 Knots packages cannot supply XBT work.
 
 Open **Status** to see live hashrate. **View Paperclip payouts** appears while connected to Paperclip Pool with a valid payout address and a connected miner that submitted an accepted share within the last three minutes. Sign in using your DATUM credentials and choose an address to view its history.
 

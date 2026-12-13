@@ -203,7 +203,9 @@ New Umbrel candidates require both `--image` and `--jam-image`, each pinned to a
 verified multi-architecture digest. The image workflow tests the Jars companion
 on each architecture and retains its pin as `jam-image.txt`. Omitting the
 companion is an error; it must not produce a wallet with a dead Jars setup page.
-The Umbrel package version is 0.10.3 and the wallet daemon version is 0.10.0.
+The Umbrel package version is 0.10.4 and the wallet daemon version is 0.10.0.
+
+If setup stopped with `Datadir has unexpected contents: /data/wallet/tor`, update in place. The app moves Tor state to `/data/wallet-tor` on the same volume. If setup is still pending, retry creation or restore. Leave existing files intact.
 On umbrelOS 2.0, local HTTPS phone pairing verifies Umbrel's published
 certificate and includes the leaf fingerprint in the Jars pairing code.
 Use Paperclip Wallet’s Bitcoin provider selector to choose your installed XBT

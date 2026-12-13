@@ -1,0 +1,11 @@
+# Paperclip DATUM
+
+Install the PaulsCode Bitcoin Knots (BLAKE2b) Companion and let it sync. Use **Set Payout Address** to supply a Bitcoin address you control before starting. No payout address is bundled.
+
+Connect a compatible BLAKE2b ASIC to the Stratum address shown by StartOS. The preferred port is 23338. Check the assigned port if another service uses it. Open the dashboard through StartOS and use the service actions to edit settings. The Config tab is read-only on StartOS. Use the dashboard password for protected pages.
+
+New installations prefer Paperclip Pool at `pool.paperclip-xbt.xyz:28915`. If the pool goes offline, DATUM can serve solo work from your node. Solo blocks pay your configured address. Enable **Pooled Mining Only** in **DATUM Pool** to stop serving work instead. Clear **Pool Host** and leave that switch off for solo mining. Check the operator’s public key when changing pools.
+
+The status, client, thread and coinbaser pages refresh every 15 seconds while visible. Status charts the total hashrate reported by DATUM for up to 24 hours in this browser. Only readings collected while Status is open are plotted. Turn off auto-refresh to inspect a snapshot. The dashboard does not refresh Config while you edit.
+
+Built from [PaulsCode DATUM](https://github.com/paulscode/datum-blake2b-startos). The [Paperclip sources](https://github.com/connorslab/paperclip-umbrel-app-store/tree/main/images/datum) pin the wrapper and gateway revisions.

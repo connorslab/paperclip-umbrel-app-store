@@ -1,0 +1,10 @@
+{
+  "startos": "520bbd9645775a056e69c85e079c4842282a4fe5",
+  "umbrel": "4d155a16ef43ab6c664f9a891d349201ccf5fde8",
+  "gateway": "4e05599a615a052b99de61965508530c18c4ac55",
+  "pool_host": "pool.paperclip-xbt.xyz",
+  "pool_port": 28915,
+  "pool_pubkey": "eb9c7885044ca6dc7a4af3761cb739cbf88e88f6852e6c4b4f754710ec0cc8c9fb4a78cb35bbfe6ac4ec83feb0030e5e8ac065baf87d9ab21489011f3d865478",
+  "startos_version": "1.1.3:4",
+  "umbrel_version": "1.1.3.0"
+}

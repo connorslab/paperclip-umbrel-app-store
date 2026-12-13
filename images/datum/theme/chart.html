@@ -1,0 +1,19 @@
+<section id="pc-chart" aria-labelledby="pc-chart-title">
+  <div class="pc-chart-top">
+    <div>
+      <h2 id="pc-chart-title">Total estimated hashrate</h2>
+      <strong id="pc-rate">—</strong> <span>TH/s</span>
+    </div>
+    <div class="pc-ranges" role="group" aria-label="Hashrate history range">
+      <button type="button" data-minutes="15" aria-pressed="true">15m</button>
+      <button type="button" data-minutes="60" aria-pressed="false">1h</button>
+      <button type="button" data-minutes="360" aria-pressed="false">6h</button>
+      <button type="button" data-minutes="1440" aria-pressed="false">24h</button>
+    </div>
+  </div>
+  <div class="pc-plot">
+    <canvas tabindex="0" role="img" aria-label="Estimated hashrate history in TH/s. Use the left and right arrow keys to inspect samples."></canvas>
+    <output hidden></output>
+  </div>
+  <p id="pc-history-note">Samples are saved in this browser while Status is open. Gaps indicate missing readings.</p>
+</section>

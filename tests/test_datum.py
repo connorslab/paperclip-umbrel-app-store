@@ -42,6 +42,8 @@ class Companion(unittest.TestCase):
         services=yaml.safe_load((APP/'docker-compose.yml').read_text())['services']
         self.assertEqual(app['dependencies'],['paulscode-knots-blake2b'])
         self.assertEqual(app['id'],'paperclip-datum')
+        self.assertEqual(app['version'],PINS['umbrel_version'])
+        self.assertTrue(services['gateway']['image'].startswith('ghcr.io/connorslab/convoy-datum:'+app['version']+'@sha256:'))
         self.assertEqual(app['widgets'][0]['endpoint'],'gateway:7152/umbrel-api')
         self.assertEqual(services['gateway']['ports'],['23334:23334'])
         self.assertEqual(services['gateway']['volumes'],['$'+'{APP_DATA_DIR}/data/settings/:/app/conf/'])

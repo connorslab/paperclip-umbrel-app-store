@@ -23,7 +23,6 @@ def assemble(source, pool, digest, version, upstream_version):
         gallery=[], releaseNotes='Redesigned Status with authenticated Paperclip payout links. Dashed lines bridge missing samples and red marks show zero hashrate. Mining settings are unchanged.')
     def dump(name, data):
         (app/name).write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=110))
-    dump('umbrel-app.yml',manifest)
     compose = yaml.safe_load((source/'docker-compose.yml').read_text())
     services = compose['services']
     gateway = services['gateway']
@@ -35,6 +34,7 @@ def assemble(source, pool, digest, version, upstream_version):
     assert manifest['version'] == upstream_version, 'Review the pinned upstream Umbrel version'
     assert version.rsplit('.',1)[0] == upstream_version.rsplit('.',1)[0], 'Review gateway compatibility'
     manifest['version'] = version
+    dump('umbrel-app.yml',manifest)
     gateway['image']='ghcr.io/connorslab/convoy-datum:'+version+'@'+digest
     gateway['ports']=['23334:23334']
     dump('docker-compose.yml',compose)

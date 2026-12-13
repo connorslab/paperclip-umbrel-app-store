@@ -40,6 +40,7 @@ def startos(root):
            ('build-essential cmake pkgconf', 'python3 build-essential cmake pkgconf'),
            ('RUN cmake -B build', 'COPY paperclip-theme /theme\nRUN python3 /theme/apply.py /src/www\nRUN cmake -B build'))
     shutil.copytree(here/'theme',root/'paperclip-theme',ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copy(here/'pins.json', root/'paperclip-theme/pins.json')
     change(pkg/'manifest/index.ts',
            ("id: 'datum-blake2b'", "id: 'paperclip-datum'"),
            ("title: 'Datum Gateway (BLAKE2b) Companion'", "title: 'Paperclip DATUM'"),
@@ -71,7 +72,7 @@ const longEn = 'DATUM Gateway for BLAKE2b ASICs. Requires the PaulsCode Bitcoin 
     if upstream_version.split(':')[0] != pins['startos_version'].split(':')[0]:
         raise ValueError('Review the new upstream version and migrations before updating pins.json')
     change(info,("version: '"+upstream_version+"'", "version: '"+pins['startos_version']+"'"))
-    notes = "Paperclip Pool with solo fallback on first installation. The live dashboard refreshes every 15 seconds. Config stays editable through StartOS actions."
+    notes = "Redesigned Status with authenticated Paperclip payout links. Dashed lines bridge missing samples and red marks show zero hashrate. Mining settings are unchanged."
     info.write_text(re.sub(r'const notes =.*?export const current', "const notes = '"+notes+"'\n\nexport const current", info.read_text(),flags=re.S))
     for name in ('README.md','instructions.md'):
         shutil.copy(root/name,root/('upstream-'+name))
@@ -83,6 +84,6 @@ if __name__ == '__main__':
         startos(checkout('startos',dest))
     elif sys.argv[1]=='umbrel':
         from umbrel import assemble
-        assemble(checkout('umbrel',dest)/'paulscode-datum-blake2b', pool, sys.argv[3], pins['umbrel_version'])
+        assemble(checkout('umbrel',dest)/'paulscode-datum-blake2b', pool, sys.argv[3], pins['umbrel_version'], pins['umbrel_upstream_version'])
     else:
         raise SystemExit('Use startos or umbrel')

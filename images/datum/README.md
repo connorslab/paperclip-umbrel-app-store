@@ -1,12 +1,13 @@
 # Paperclip DATUM
 
-Both packages use the same gateway and bundled web assets. The upstream sources are [PaulsCode StartOS](https://github.com/paulscode/datum-blake2b-startos), [PaulsCode Umbrel](https://github.com/paulscode/umbrel-store/tree/master/paulscode-datum-blake2b) and [the gateway](https://github.com/paulscode/datum_gateway). Exact revisions and the pool key are in [pins.json](pins.json). The build applies the theme before the gateway embeds its web files. It leaves the C sources, mining protocol and share handling untouched.
+Both packages use the same gateway and bundled web assets. The upstream sources are [PaulsCode StartOS](https://github.com/paulscode/datum-blake2b-startos), [PaulsCode Umbrel](https://github.com/paulscode/umbrel-store/tree/master/paulscode-datum-blake2b) and [the gateway](https://github.com/paulscode/datum_gateway). Exact revisions and the pool key are in [pins.json](pins.json). The build adds the theme and a read-only status and payout lookup in `datum_api.c`. Mining and share handling are unchanged.
 
 Both packages use the ID `paperclip-datum`. Fresh installs prefer `pool.paperclip-xbt.xyz:28915` with solo fallback. Verify the pool key against `pool.pubkey` from [Paperclip status](https://pool.paperclip-xbt.xyz/api/status). Supply your own payout address before mining.
 
 - StartOS uses the running `knots-blake2b` companion and StartOS configuration actions. The dashboard’s Config page is read-only. See [StartOS instructions](startos.md).
 - Umbrel uses `paulscode-knots-blake2b`, the dashboard Config page and the original Paperclip ports 21002 and 23334. On upgrade the hook copies the existing data/datum_gateway_config.json into data/settings once. The original is retained. The existing pool mode is kept, including pooled-only or solo.
-- Status shows DATUM’s total estimate in TH/s. Each visible refresh adds a sample. Up to 24 hours are stored locally by browser and origin. Gaps are unobserved time. The Clients, Threads and Coinbaser pages also refresh every 15 seconds. Pause refreshing for inspection. No chart library, web font or other asset is downloaded at runtime.
+- Status shows DATUM’s total estimate in TH/s. Each visible refresh adds a sample. Up to 24 hours are stored locally by browser and origin. Dashed segments connect observations across missing readings. Red marks identify recorded zeroes. The Clients, Threads and Coinbaser pages also refresh every 15 seconds. Pause refreshing for inspection.
+- When the connected pool key matches Paperclip, choose **View Paperclip payouts** and sign in with the DATUM dashboard credentials. Choose an address to open the pool website. Only that action sends an address to the pool site. With address overrides enabled, the list uses subscribed miners’ login addresses without worker suffixes. Otherwise it uses the configured payout address.
 
 ## Upstream updates
 

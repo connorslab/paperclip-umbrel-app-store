@@ -25,7 +25,8 @@ with tempfile.TemporaryDirectory() as tmp:
     manifest=yaml.safe_load((app/'umbrel-app.yml').read_text())
     assert manifest['dependencies']==['paulscode-knots-blake2b']
     assert 'knots-blake2b' in (wrapper/'startos/dependencies.ts').read_text()
-    pins['umbrel_version']=manifest['version']
+    if pins['umbrel_upstream_version'] != manifest['version']:
+        parser.error('Review the new upstream Umbrel version and update both version pins before rebuilding')
     if args.release:
         assert re.fullmatch(r'\d+\.\d+\.\d+:\d+',args.release)
         pins['startos_version']=args.release

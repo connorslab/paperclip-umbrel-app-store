@@ -29,12 +29,12 @@
     history = history.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && p[0] >= now-day &&
       p[0] <= now && Number.isFinite(p[1]) && p[1] >= 0).sort((a,b) => a[0]-b[0]);
     // A second tab or a manual refresh in this interval replaces the last observation.
-    if (history.length && now-history.at(-1)[0] < 10000) history.pop();
+    if (history.length && now-history.at(-1)[0] < 10000 && (history.at(-1)[1] === 0) === (value === 0)) history.pop();
     history.push([now,value]);
     try { localStorage.setItem(key, JSON.stringify(history)); }
     catch {
       storage = false;
-      document.getElementById('pc-history-note').textContent = 'Browser storage unavailable. History lasts until this page closes.';
+      document.getElementById('pc-history-note').textContent = 'History lasts until this tab closes. Dashed lines connect missing readings. Red marks show measured zeroes.';
     }
     selected = -1;
     draw();
@@ -82,13 +82,30 @@
     gradient.addColorStop(1,'rgba(255,100,38,.02)');
     const segments = [];
     for (const p of points) {
-      if (!segments.length || p[0]-segments.at(-1).at(-1)[0]>35000) segments.push([]);
+      if (!segments.length || p[0]-segments.at(-1).at(-1)[0]>25000) segments.push([]);
       segments.at(-1).push(p);
     }
     ctx.strokeStyle = color('--accent');
     ctx.lineWidth = 2.3;
     ctx.lineJoin = 'round';
+    let last;
     for (const group of segments) {
+      if (last) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = color('--muted');
+        ctx.beginPath();
+        ctx.moveTo(x(last[0]), y(last[1]));
+        ctx.lineTo(x(group[0][0]), y(group[0][1]));
+        ctx.stroke();
+        ctx.lineTo(x(group[0][0]), bottom);
+        ctx.lineTo(x(last[0]), bottom);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        ctx.restore();
+      }
+      last = group.at(-1);
       ctx.fillStyle = color('--accent');
       if (group.length===1) {dot(group[0],3);continue;}
       ctx.beginPath();
@@ -100,6 +117,21 @@
     }
     ctx.fillStyle = color('--accent');
     if (points.length) dot(points.at(-1),4);
+    ctx.fillStyle = ctx.strokeStyle = color('--zero');
+    for (const group of segments) {
+      let start = null;
+      for (let i = 0; i < group.length; ++i) {
+        if (group[i][1] !== 0) continue;
+        start ??= group[i];
+        if (group[i+1]?.[1] === 0) continue;
+        ctx.beginPath();
+        ctx.moveTo(x(start[0]), bottom);
+        ctx.lineTo(x(group[i][0]), bottom);
+        ctx.stroke();
+        dot(start,3); dot(group[i],3);
+        start = null;
+      }
+    }
     if (points.length<2) {
       ctx.fillStyle=color('--muted');ctx.textAlign='center';
       ctx.fillText(points.length?'Waiting for the next reading':'No readings in this window',(left+right)/2,bottom*.62,right-left);

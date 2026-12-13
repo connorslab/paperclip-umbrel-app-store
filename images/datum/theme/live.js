@@ -28,7 +28,7 @@
     clearTimeout(timer);
     if (!document.hidden && enabled.checked) timer = setTimeout(() => update(false), 15000);
   }
-  const interacting = () => tables.contains(document.activeElement) ||
+  const interacting = () => (tables.contains(document.activeElement) && !document.activeElement.closest('.pc-payout')) ||
     !window.getSelection().isCollapsed || tables.querySelector(':active');
   async function update(manual) {
     if (active || document.hidden) return;
@@ -62,6 +62,11 @@
       stamp();
       document.dispatchEvent(new Event('pc-sample'));
     } catch {
+      const payouts = tables.querySelector('.pc-payout');
+      if (payouts) {
+        payouts.hidden = true;
+        document.getElementById('pc-lookup').close();
+      }
       if (!document.hidden) state.textContent = 'Refresh failed. Showing previous data.';
     } finally {
       clearTimeout(timeout);

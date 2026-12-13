@@ -1,5 +1,7 @@
 # Paperclip DATUM
 
+On **Status**, choose **View Paperclip payouts** while connected to Paperclip Pool. Sign in with the dashboard credentials, then choose a payout address to open the pool site. Miners that override the gateway address are listed by their login address. The graph records while Status is visible. Dashed lines bridge missing samples and red marks show measured zeroes.
+
 Install the PaulsCode Bitcoin Knots (BLAKE2b) Companion and let it sync. Use **Set Payout Address** to supply a Bitcoin address you control before starting. No payout address is bundled.
 
 Connect a compatible BLAKE2b ASIC to the Stratum address shown by StartOS. The preferred port is 23338. Check the assigned port if another service uses it. Open the dashboard through StartOS and use the service actions to edit settings. The Config tab is read-only on StartOS. Use the dashboard password for protected pages.

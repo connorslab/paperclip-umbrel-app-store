@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 import yaml
 
-def assemble(source, pool, digest, version):
+def assemble(source, pool, digest, version, upstream_version):
     if not re.fullmatch('sha256:[0-9a-f]{64}', digest):
         raise ValueError('Pass the verified multi-arch image digest')
     root = Path(__file__).resolve().parents[2]
@@ -20,7 +20,7 @@ def assemble(source, pool, digest, version):
         developer='PaulsCode and Paperclip', submitter='connorslab', submission=repo,
         repo=repo, website='https://paperclip-xbt.xyz', support=repo+'/issues',
         icon=repo.replace('github.com','raw.githubusercontent.com')+'/main/images/datum/theme/mark.svg',
-        gallery=[], releaseNotes='Uses the PaulsCode BLAKE2b Companion node. Existing payout, pool, failover and dashboard password choices are retained. Live pages refresh every 15 seconds. Config stays editable.')
+        gallery=[], releaseNotes='Redesigned Status with authenticated Paperclip payout links. Dashed lines bridge missing samples and red marks show zero hashrate. Mining settings are unchanged.')
     def dump(name, data):
         (app/name).write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=110))
     dump('umbrel-app.yml',manifest)
@@ -32,9 +32,11 @@ def assemble(source, pool, digest, version):
     assert gateway['ports']==['23336:23336']
     services['app_proxy']['environment']['APP_HOST']='paperclip-datum_gateway_1'
     del gateway['networks']
-    gateway['image']='ghcr.io/connorslab/convoy-datum:'+manifest['version']+'@'+digest
+    assert manifest['version'] == upstream_version, 'Review the pinned upstream Umbrel version'
+    assert version.rsplit('.',1)[0] == upstream_version.rsplit('.',1)[0], 'Review gateway compatibility'
+    manifest['version'] = version
+    gateway['image']='ghcr.io/connorslab/convoy-datum:'+version+'@'+digest
     gateway['ports']=['23334:23334']
-    assert version == manifest['version'], 'Check gateway compatibility and bump the Umbrel version'
     dump('docker-compose.yml',compose)
     lock = root/'images.lock'
     rows = lock.read_text().splitlines()

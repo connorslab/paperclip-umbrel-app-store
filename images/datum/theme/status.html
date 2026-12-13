@@ -1,0 +1,76 @@
+<main class="pc-dashboard">
+  <!-- chart -->
+  <div class="tables-container">
+    <section class="pc-panel pc-summary">
+      <h2>Gateway status</h2>
+      <div class="pc-status">${DATUM_CONNECTION_STATUS}</div>
+      <div class="pc-metrics">
+        <div>Connections<strong>${STRATUM_TOTAL_CONNECTIONS}</strong></div>
+        <div title="Total Work Subscriptions">Work subscriptions
+          <strong>${STRATUM_TOTAL_SUBSCRIPTIONS}</strong></div>
+      </div>
+      <div class="pc-uptime">Uptime <b>${DATUM_PROCESS_UPTIME}</b></div>
+      <button class="pc-payout" data-active="${PAPERCLIP_ACTIVE}" type="button">View Paperclip payouts <span aria-hidden="true">→</span></button>
+    </section>
+    <section class="pc-panel pc-shares">
+      <h2>Share activity</h2>
+      <table>
+        <thead><tr><th>Source</th><th>Accepted</th><th>Rejected</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Local</th><td>${STRATUM_SHARES_ACCEPTED}</td><td>${STRATUM_SHARES_REJECTED}</td></tr>
+          <tr><th scope="row">Pool</th><td>${DATUM_SHARES_ACCEPTED}</td><td>${DATUM_SHARES_REJECTED}</td></tr>
+        </tbody>
+      </table>
+      <div class="pc-rejections">Local rejection reasons <b>${STRATUM_REJECT_REASONS}</b></div>
+    </section>
+    <section class="pc-panel pc-server">
+      <h2>Stratum server</h2>
+      <div class="pc-endpoint">Point your miner at
+        <div><code id="stratum_endpoint">${STRATUM_ENDPOINT}</code><span id="stratum_endpoint_note"></span></div>
+      </div>
+      <dl>
+        <dt>Active threads</dt><dd>${STRATUM_ACTIVE_THREADS}</dd>
+        <dt>Estimated Hashrate:</dt>
+        <dd id="pc-estimate">${STRATUM_HASHRATE_ESTIMATE}</dd>
+      </dl>
+    </section>
+    <section class="pc-panel pc-pool">
+      <h2>Pool connection</h2>
+      <dl>
+        <dt>Pool host</dt><dd>${DATUM_POOL_HOST}</dd>
+        <dt>Pool tag</dt><dd>${DATUM_POOL_TAG}</dd>
+        <dt>Secondary / miner tag</dt><dd>${DATUM_MINER_TAG}</dd>
+        <dt>Pool minimum difficulty</dt><dd>${DATUM_POOL_DIFF}</dd>
+        <dt>Pool public key</dt><dd><code>${DATUM_POOL_PUBKEY}</code></dd>
+      </dl>
+    </section>
+    <section class="pc-panel pc-job">
+      <h2>Current Stratum job</h2>
+      <div class="pc-metrics">
+        <div>Block height<strong>${STRATUM_JOB_BLOCK_HEIGHT}</strong></div>
+        <div>Block value<strong>${STRATUM_JOB_BLOCK_VALUE}</strong></div>
+        <div>Difficulty<strong>${STRATUM_JOB_DIFF}</strong></div>
+        <div>Transactions<strong>${STRATUM_JOB_TXNCOUNT}</strong></div>
+      </div>
+      <dl>
+        <dt>Job ID</dt><dd>${STRATUM_JOB_INFO}</dd>
+        <dt>Version</dt><dd>${STRATUM_JOB_VERSION}</dd>
+        <dt>Bits</dt><dd>${STRATUM_JOB_BITS}</dd>
+        <dt>Time</dt><dd>${STRATUM_JOB_TIMEINFO}</dd>
+        <dt>Limits</dt><dd>${STRATUM_JOB_LIMITINFO}</dd>
+        <dt>Size</dt><dd>${STRATUM_JOB_SIZE}</dd>
+        <dt>Weight</dt><dd>${STRATUM_JOB_WEIGHT}</dd>
+        <dt>Sigops</dt><dd>${STRATUM_JOB_SIGOPS}</dd>
+        <dt>Previous block</dt><dd><code>${STRATUM_JOB_PREVBLOCK}</code></dd>
+        <dt>Block target</dt><dd><code>${STRATUM_JOB_TARGET}</code></dd>
+        <dt>Witness commitment</dt><dd><code>${STRATUM_JOB_WITNESS}</code></dd>
+      </dl>
+    </section>
+  </div>
+</main>
+<dialog id="pc-lookup" aria-labelledby="pc-lookup-title">
+  <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+  <h2 id="pc-lookup-title">Paperclip Pool payouts</h2>
+  <p role="status"></p>
+  <div></div>
+</dialog>

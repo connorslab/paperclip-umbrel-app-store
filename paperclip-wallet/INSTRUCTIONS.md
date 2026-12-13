@@ -203,7 +203,7 @@ New Umbrel candidates require both `--image` and `--jam-image`, each pinned to a
 verified multi-architecture digest. The image workflow tests the Jars companion
 on each architecture and retains its pin as `jam-image.txt`. Omitting the
 companion is an error; it must not produce a wallet with a dead Jars setup page.
-The Umbrel package version is 0.10.5 and the wallet daemon version is 0.10.0.
+The Umbrel package version is 0.10.6 and the wallet daemon version is 0.10.0.
 
 The on-chain card opens on native SegWit. Select **Taproot** on the card to see your existing Taproot addresses and balance. Each account has its own coins and history. Switching never moves funds. Immature mining rewards show the remaining block wait and flag extended coinbase maturity (CBM).
 

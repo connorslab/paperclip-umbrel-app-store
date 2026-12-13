@@ -29,7 +29,11 @@ See each app’s instructions and `upstream.json` for provenance. Mining source/
 
 The [BasicSwap packaging notes](images/basicswap/README.md) describe the shared runtime, the Umbrel adapter and its isolated build checks.
 
-## Wallet 0.10.5
+## Wallet 0.10.6
+
+Choose **Send → Choose coins** to spend specific confirmed outputs. Leave the selection on **Automatic** to let the wallet choose. Review the amount, fee and change before confirming. With selected coins, **Send Max** spends only that selection after fees.
+
+Press Enter after typing your Jars password to unlock. Maker setup now shows the next step and compares fees with the order book. Lightning setup separates node details from credentials and certificate settings.
 
 The on-chain card opens on native SegWit. Select **Taproot** on the card to see your existing Taproot addresses and balance. Each account has its own coins and history. Switching never moves funds. Immature mining rewards show the remaining block wait and flag extended coinbase maturity (CBM).
 

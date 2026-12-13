@@ -8,7 +8,7 @@
       }
     },
     "wallet": {
-      "image": "ghcr.io/connorslab/paperclip-wallet-app:v0.10.0-beta.2@sha256:f09c9f1884f98c5443f7c3d97f7364bc0b0eeb2308a571b644ef225e3629bc69",
+      "image": "ghcr.io/connorslab/paperclip-wallet-app:beta-49075224800@sha256:70eaf37eefaa21481678573a876a2ecf25410d0277cd279622e03ae149a88aa6",
       "user": "1000:1000",
       "restart": "unless-stopped",
       "stop_grace_period": "2m",
@@ -26,6 +26,7 @@
         "APP_PASSWORD": "${APP_PASSWORD}",
         "PAPERCLIP_XBT_MAINNET": "1",
         "BARKD_UI_DEFAULT_ARK_SERVER": "https://ark.paperclip-xbt.xyz",
+        "PAPERCLIP_UMBREL_INDEXERS": "${APP_PAPERCLIP_INDEXERS:-}",
         "BARKD_JARS_PAIRING_ONION": "${APP_HIDDEN_SERVICE:-}",
         "BARKD_JARS_PAIRING_HTTPS_ORIGINS": "${APP_PAPERCLIP_JARS_PAIRING_HTTPS_ORIGINS:-}",
         "BARKD_JARS_PAIRING_CA_PEM": "${APP_PAPERCLIP_JARS_PAIRING_CA_PEM:-}",
@@ -37,7 +38,7 @@
       }
     },
     "jam-rpc": {
-      "image": "ghcr.io/connorslab/paperclip-wallet-app:jam-v0.10.0-beta.2@sha256:3ae6f754b1f221a2cd778328e338eb04af66744f65fd758a284946c42e3d840d",
+      "image": "ghcr.io/connorslab/paperclip-wallet-app:jam-beta-49075224800@sha256:39a2ecfe931527beeb86ad09c4a61ec5da0324d47bc6f2b881efb8e9173da6a5",
       "user": "1000:1000",
       "restart": "unless-stopped",
       "stop_grace_period": "2m",
@@ -63,7 +64,7 @@
       ]
     },
     "jam": {
-      "image": "ghcr.io/connorslab/paperclip-wallet-app:jam-v0.10.0-beta.2@sha256:3ae6f754b1f221a2cd778328e338eb04af66744f65fd758a284946c42e3d840d",
+      "image": "ghcr.io/connorslab/paperclip-wallet-app:jam-beta-49075224800@sha256:39a2ecfe931527beeb86ad09c4a61ec5da0324d47bc6f2b881efb8e9173da6a5",
       "user": "1000:1000",
       "restart": "unless-stopped",
       "stop_grace_period": "2m",

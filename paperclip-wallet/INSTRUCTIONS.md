@@ -30,9 +30,20 @@ Restoring an old
 wallet may require an archival node if Knots has already pruned blocks that
 the wallet needs to rescan.
 
+For an on-chain wallet using an Electrum index, choose **Node connection**
+during setup. StartOS offers Electrs and Fulcrum, including their pruned
+variants, through its Node connection action. On Umbrel, install
+[PaulsCode Fulcrum Pruned or Electrs Pruned](https://github.com/paulscode/umbrel-store)
+or [Kilombino Electrs Pruned](https://github.com/Kilombino/umbrel-store) before
+starting Paperclip. Choose the BLAKE2b provider in that app and wait for sync.
+Paperclip lists these local apps separately at startup. It checks the selected
+server on the private app network before creating the wallet. A listed app
+may be offline or following the wrong chain. Use manual Electrum setup for
+other servers, including Tor. No public port is required.
+
 Select **Use installed XBT node** to
 use it for the main wallet as well. An existing main wallet keeps its saved
-connection. Manual RPC setup remains available in wallet settings.
+connection. Manual RPC setup remains available when creating a wallet.
 
 Use a synchronized transaction index, or configure the bundled private pruned-node
 adapter as described in `BUNDLED-PRUNED.md`. Keep RPC on the private service network
@@ -51,8 +62,8 @@ On-chain submission still needs confirmations. After an interrupted payment,
 check Activity and payment status before trying again; the wallet does not resend
 a payment automatically.
 
-Lightning uses the connected ASP's service. You do not need to install a local
-Lightning node. Available features depend on the ASP's advertised capabilities.
+Lightning supports a connected CLN or LND node. Experimental Ark payments use
+the configured Ark server. Availability depends on the selected connection.
 
 ## Keep the wallet online
 
@@ -192,7 +203,7 @@ New Umbrel candidates require both `--image` and `--jam-image`, each pinned to a
 verified multi-architecture digest. The image workflow tests the Jars companion
 on each architecture and retains its pin as `jam-image.txt`. Omitting the
 companion is an error; it must not produce a wallet with a dead Jars setup page.
-The Umbrel package version is 0.10.2 and the wallet daemon version is 0.10.0.
+The Umbrel package version is 0.10.3 and the wallet daemon version is 0.10.0.
 On umbrelOS 2.0, local HTTPS phone pairing verifies Umbrel's published
 certificate and includes the leaf fingerprint in the Jars pairing code.
 Use Paperclip Wallet’s Bitcoin provider selector to choose your installed XBT

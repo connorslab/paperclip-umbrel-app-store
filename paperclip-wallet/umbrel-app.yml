@@ -4,11 +4,11 @@
   "name": "Paperclip Wallet Beta",
   "tagline": "On-chain, Ark, and Lightning for XBT",
   "category": "bitcoin",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "port": 38180,
-  "description": "Beta XBT wallet preset to https://ark.paperclip-xbt.xyz. Configure your compatible XBT blockchain backend. Check live service status before funding. Back up the complete wallet. Includes a separate JoinBlaket/Jam wallet with five jars. The installed node is checked for BLAKE2b before Jam starts. Backups must include data, jam, jam-rpc and jam-public.",
+  "description": "Manage on-chain XBT, Lightning and experimental Ark payments. Connect a compatible XBT node and choose an optional Electrum or Fulcrum indexer. Use small amounts during the beta. Includes a separate JoinBlaket/Jam wallet with five jars. The installed node is checked for BLAKE2b before Jam starts. Backups must include data, jam, jam-rpc and jam-public.",
   "developer": "Paperclip",
-  "website": "https://github.com/connorslab/paperclip-wallet-app",
+  "website": "https://paperclip-xbt.xyz/wallet/",
   "repo": "https://github.com/connorslab/paperclip-wallet-app",
   "support": "https://github.com/connorslab/paperclip-wallet-app/issues",
   "icon": "https://raw.githubusercontent.com/connorslab/paperclip-wallet-app/main/web/icon.svg",
@@ -20,5 +20,5 @@
   "defaultUsername": "",
   "deterministicPassword": true,
   "submitter": "Paperclip",
-  "releaseNotes": "Manage Jars with the bundled JoinBlaket service and pair a phone over local HTTPS or Tor. Choose your installed XBT Knots provider in Paperclip Wallet settings. Back up the complete app before upgrading."
+  "releaseNotes": "The new dashboard puts on-chain balances first. Review sends with cached USD estimates, scan payment QRs, inspect coins and addresses, and open receipts in mempool.guide. Adds PaulsCode and Kilombino indexer detection. Wait for payments and CoinJoins to finish and back up the entire app before updating."
 }

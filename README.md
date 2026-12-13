@@ -29,7 +29,9 @@ See each app’s instructions and `upstream.json` for provenance. Mining source/
 
 The [BasicSwap packaging notes](images/basicswap/README.md) describe the shared runtime, the Umbrel adapter and its isolated build checks.
 
-## Wallet 0.10.2
+## Wallet 0.10.3
+
+The dashboard puts on-chain XBT first. Review payments with cached USD estimates, scan QR codes on mobile browsers, and open submitted transactions in mempool.guide. Paperclip detects installed PaulsCode Fulcrum Pruned, PaulsCode Electrs Pruned and Kilombino Electrs Pruned during wallet setup. See the [wallet guide](paperclip-wallet/INSTRUCTIONS.md) for node selection and recovery.
 
 Install **Paperclip Wallet Beta** from this store, or use **App Store → Updates** for an existing installation. Choose the PaulsCode Knots (BLAKE2b) Companion or Kilombino Bitcoin Knots as Paperclip Wallet’s Bitcoin provider. Both support XBT and descriptor wallet RPC for Jars. Before an upgrade, stop the wallet and complete an Umbrel backup.
 

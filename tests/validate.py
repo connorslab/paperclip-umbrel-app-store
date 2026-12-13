@@ -18,9 +18,9 @@ assert server['image'] in (root/'images.lock').read_text().splitlines()
 assert not server['image'].startswith(('localhost', '127.'))
 assert server.get('pull_policy') != 'never'
 assert server['volumes'] == ['${APP_DATA_DIR}/data:/data']
-assert yaml.safe_load((root/'paperclip-datum'/'umbrel-app.yml').read_text())['dependencies']==['bitcoin']
-datum = (root/'paperclip-datum'/'docker-compose.yml').read_text()
-assert 'APP_PAPERCLIP_KNOTS' not in datum
-for name in ('NODE_IP', 'RPC_PORT', 'RPC_USER', 'RPC_PASS'):
-    assert '${APP_BITCOIN_' + name + '}' in datum
+assert yaml.safe_load((root/'paperclip-datum'/'umbrel-app.yml').read_text())['dependencies']==['paulscode-knots-blake2b']
+hook=(root/'paperclip-datum/hooks/pre-start').read_text()
+for name in ('NODE_IP','RPC_PORT','RPC_USER','RPC_PASS'):
+    assert 'APP_KNOTS_BLAKE2B_' + name in hook
+assert 'APP_BITCOIN_' not in hook
 print('YAML, JSON, IDs, dependency and RPC publication checks passed')

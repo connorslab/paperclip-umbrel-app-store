@@ -1,21 +1,41 @@
 manifestVersion: 1.1
 id: paperclip-datum
-name: Paperclip DATUM
-tagline: Mine XBT with Paperclip Pool
-icon: https://ark.paperclippool.xyz/mark.svg
 category: bitcoin
-version: "0.2.0"
-port: 21002
-description: "BLAKE2b/header-v2 pooled mining, preset to Paperclip Pool. Existing saved settings are preserved. Set your payout address in Config before mining. Use Show default credentials for the admin password. Compatible BLAKE2b/BLAKE2b-Sia ASICs required; SHA256 ASICs are not compatible."
-developer: connorslab
-website: https://github.com/connorslab/paperclip-umbrel-app-store
-submitter: connorslab
-submission: https://github.com/connorslab/paperclip-umbrel-app-store
+name: Paperclip DATUM
+version: 1.1.3.0
+tagline: Mine with Paperclip Pool and automatic solo fallback
+description: DATUM Gateway for BLAKE2b ASICs. Install the PaulsCode Knots (BLAKE2b) Companion first. Set a Bitcoin
+  address you control in Config before connecting your miners to port 23334. New installations prefer Paperclip
+  Pool. If the pool disconnects, your node supplies solo work. Use Show default credentials for the dashboard login.
+developer: PaulsCode and Paperclip
+website: https://paperclip-xbt.xyz
+dependencies:
+- paulscode-knots-blake2b
 repo: https://github.com/connorslab/paperclip-umbrel-app-store
 support: https://github.com/connorslab/paperclip-umbrel-app-store/issues
+port: 21002
+icon: https://raw.githubusercontent.com/connorslab/paperclip-umbrel-app-store/main/images/datum/theme/mark.svg
 gallery: []
-releaseNotes: "Updated release. Knots 29.4.2.knots20260508; CONVOY ac9b70c8b361f14e90e2c963b429a9bbb414aecb."
-dependencies: [bitcoin]
-path: ""
-defaultUsername: "admin"
+path: ''
+defaultUsername: admin
 deterministicPassword: true
+releaseNotes: Uses the PaulsCode BLAKE2b Companion node. Existing payout, pool, failover and dashboard password
+  choices are retained. Live pages refresh every 15 seconds. Config stays editable.
+submitter: connorslab
+submission: https://github.com/connorslab/paperclip-umbrel-app-store
+widgets:
+- id: stats
+  type: three-stats
+  refresh: 30s
+  endpoint: gateway:7152/umbrel-api
+  link: ''
+  example:
+    type: three-stats
+    link: ''
+    items:
+    - title: Connections
+      text: '2'
+      subtext: Worker
+    - title: Hashrate
+      text: '1.8'
+      subtext: TH/s

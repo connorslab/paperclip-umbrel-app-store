@@ -5,10 +5,7 @@
     "amd64_sha256": "b59d0445a317e21a03dc29425db3aba79b27d5125230b1a2b1dce62e120827c5",
     "arm64_sha256": "e50c5717e834a68a324d0e8e2fdc097cb3c9ff38cd69ce2caf9360d1e24aa69a"
   },
-  "convoy": {
-    "commit": "ac9b70c8b361f14e90e2c963b429a9bbb414aecb",
-    "required_ancestor": "56c31f4"
-  },
+  "datum": {"sources": "images/datum/pins.json"},
   "basicswap": {
     "repository": "https://github.com/connorslab/basicswap",
     "commit": "7b4b95538d150aa3ee6b47d56f1519b32a832745",

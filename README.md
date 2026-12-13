@@ -3,16 +3,16 @@
 Add https://github.com/connorslab/paperclip-umbrel-app-store in Umbrel’s Community App Stores.
 
 - **[BasicSwap](paperclip-basicswap/INSTRUCTIONS.md)** pairs Bitcoin Blake2b (XBT) with Bitcoin (BTC), Monero (XMR), Litecoin (LTC), ETH or USDC on Arc for on-chain atomic swaps. The x86-64 beta uses Nostr for the order book and keeps the encrypted wallets on your Umbrel.
-- **Paperclip DATUM**: CONVOY-based XBT gateway, branded for Paperclip and preset to Paperclip Pool. Set your own payout address. Existing saved pool and payout settings are preserved.
+- **[Paperclip DATUM](images/datum/README.md)** uses the PaulsCode BLAKE2b Companion with a local Paperclip dashboard, live hashrate chart and solo failover.
 - **Paperclip Wallet Beta**: on-chain, Ark and Lightning wallet preset to https://ark.paperclippool.xyz, with automatic VTXO maintenance and a bundled optional pruned-node adapter. The production Ark server is open in beta; check live status before funding.
 
 All apps appear under Bitcoin. Mining images passed amd64 and arm64 builds, upstream tests, and startup/API checks. Wallet images passed startup checks on both architectures. App and image versions are pinned in each Compose file.
 
-Install a Blake2b Knots node from [Retropex](https://github.com/Retropex/Bitcoin-store) (`btc-bitcoinknots`) or [PaulsCode](https://github.com/paulscode/umbrel-store) (`paulscode-knots-blake2b`). DATUM uses Umbrel's Bitcoin provider selection and inherits that node's RPC host, port and credentials. Select the Blake2b node, not a SHA-256 Bitcoin node.
+Install the [PaulsCode community store](https://github.com/paulscode/umbrel-store) and its Knots (BLAKE2b) Companion before installing or updating Paperclip DATUM. The gateway reads its RPC settings directly from `paulscode-knots-blake2b`. A generic Bitcoin provider is insufficient.
 
 The former `paperclip-bitcoin-knots` app is no longer offered in this catalog. This does not uninstall an existing node or move its data. Back up and explicitly migrate an existing installation before selecting its replacement. Do not run duplicate gateways on port 23334. Existing wallet connections remain saved separately; never uninstall a node that still serves a wallet.
 
-DATUM defaults to `pool.paperclippool.xyz:28915` with its verified public key, pooled-only mode, and no operator payout address. Keep miner traffic private. RPC credentials are generated locally and are not published to host ports.
+On a fresh install, set your own payout address in Config. Reward sharing defaults to **prefer** at `pool.paperclip-xbt.xyz:28915`, with automatic solo fallback. Existing installations retain their saved pool, mode, password and payout address. To opt in after an upgrade, select **prefer**. The Stratum port remains 23334.
 
 See each app’s instructions and `upstream.json` for provenance. Mining source/build wrappers are included under `images/`; upstream consensus and mining protocol code remain intact, with Paperclip presentation changes applied before gateway compilation. MIT attribution is preserved in `LICENSE` and `NOTICE.md`.
 

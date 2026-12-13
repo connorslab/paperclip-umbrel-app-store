@@ -1,0 +1,35 @@
+# Paperclip DATUM
+
+Both packages use the same gateway and bundled web assets. The upstream sources are [PaulsCode StartOS](https://github.com/paulscode/datum-blake2b-startos), [PaulsCode Umbrel](https://github.com/paulscode/umbrel-store/tree/master/paulscode-datum-blake2b) and [the gateway](https://github.com/paulscode/datum_gateway). Exact revisions and the pool key are in [pins.json](pins.json). The build applies the theme before the gateway embeds its web files. It leaves the C sources, mining protocol and share handling untouched.
+
+Both packages use the ID `paperclip-datum`. Fresh installs prefer `pool.paperclip-xbt.xyz:28915` with solo fallback. Verify the pool key against `pool.pubkey` from [Paperclip status](https://pool.paperclip-xbt.xyz/api/status). Supply your own payout address before mining.
+
+- StartOS uses the running `knots-blake2b` companion and StartOS configuration actions. The dashboard’s Config page is read-only. See [StartOS instructions](startos.md).
+- Umbrel uses `paulscode-knots-blake2b`, the dashboard Config page and the original Paperclip ports 21002 and 23334. On upgrade the hook copies the existing data/datum_gateway_config.json into data/settings once. The original is retained. The existing pool mode is kept, including pooled-only or solo.
+- Status shows DATUM’s total estimate in TH/s. Each visible refresh adds a sample. Up to 24 hours are stored locally by browser and origin. Gaps are unobserved time. The Clients, Threads and Coinbaser pages also refresh every 15 seconds. Pause refreshing for inspection. No chart library, web font or other asset is downloaded at runtime.
+
+## Upstream updates
+
+Run from the store root on Linux with Git, Python 3, PyYAML, jq and Docker. Work on a branch. The helper uses the gateway revision pinned by the StartOS wrapper, never the moving gateway branch.
+
+```sh
+python3 images/datum/update.py
+# Review both revisions, the node exports, gateway version and package revisions.
+python3 images/datum/update.py --write --release 1.1.3:5
+work=$(mktemp -d)
+python3 images/datum/prepare.py startos "$work/package"
+docker build -t datum:test "$work/package"
+```
+
+Use the appropriate next revision in place of the example. The output directory contains the upstream Makefile, SDK lock, dependency and actions. Build both signed architectures with the StartOS SDK. Keep the signing identity stable. Sideload the exact x86-64 archive on a test StartOS host and verify Knots RPC, pool authentication, fallback, web controls and the unchanged payout address before indexing.
+
+Build the same Dockerfile on amd64 and arm64. Run the gateway tests and widget checks before publishing the multi-architecture index. Supply its verified digest to regenerate the Umbrel listing and image lock.
+
+```sh
+python3 images/datum/prepare.py umbrel "$work/umbrel" "$DIGEST"
+python3 tests/validate.py
+python3 -m unittest discover -s tests
+git diff -- paperclip-datum images.lock images/datum/pins.json
+```
+
+Keep the generated executable hook in Git. An upstream change to the expected package, image, web templates or companion wiring should be reviewed before adapting the overlay. Never change the defaults in a saved operator configuration during an update.

@@ -29,7 +29,9 @@ See each app’s instructions and `upstream.json` for provenance. Mining source/
 
 The [BasicSwap packaging notes](images/basicswap/README.md) describe the shared runtime, the Umbrel adapter and its isolated build checks.
 
-## Wallet 0.10.4
+## Wallet 0.10.5
+
+The on-chain card opens on native SegWit. Select **Taproot** on the card to see your existing Taproot addresses and balance. Each account has its own coins and history. Switching never moves funds. Immature mining rewards show the remaining block wait and flag extended coinbase maturity (CBM).
 
 If setup stopped with `Datadir has unexpected contents: /data/wallet/tor`, update in place. The app moves Tor state to `/data/wallet-tor` on the same volume. If setup is still pending, retry creation or restore. Leave existing files intact.
 

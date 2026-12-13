@@ -1,6 +1,6 @@
-# Paperclip community store
+# Paperclip App Store
 
-Add `https://github.com/connorslab/paperclip-umbrel-app-store` in Umbrel’s **Community App Stores**, then open **Paperclip Beta**.
+Add `https://github.com/connorslab/paperclip-umbrel-app-store` in Umbrel’s **Community App Stores**, then open **Paperclip App Store**.
 
 ## Available apps
 

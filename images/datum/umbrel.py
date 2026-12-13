@@ -1,6 +1,7 @@
 """Render only the paperclip-datum app directory in the store."""
 import json
 import re
+import shutil
 from pathlib import Path
 import yaml
 
@@ -10,6 +11,7 @@ def assemble(source, pool, digest, version, upstream_version):
     root = Path(__file__).resolve().parents[2]
     app = root/'paperclip-datum'
     (app/'hooks').mkdir(exist_ok=True,parents=True)
+    shutil.copyfile(source/'icon.png', app/'icon.png')
     manifest = yaml.safe_load((source/'umbrel-app.yml').read_text())
     assert manifest['dependencies'] == ['paulscode-knots-blake2b']
     assert manifest['widgets'][0]['endpoint'] == 'gateway:7152/umbrel-api'
@@ -19,7 +21,7 @@ def assemble(source, pool, digest, version, upstream_version):
         description='DATUM Gateway for BLAKE2b ASICs. Install the PaulsCode Knots (BLAKE2b) Companion first. Set a Bitcoin address you control in Config before connecting your miners to port 23334. New installations prefer Paperclip Pool. If the pool disconnects, your node supplies solo work. Use Show default credentials for the dashboard login.',
         developer='PaulsCode and Paperclip', submitter='connorslab', submission=repo,
         repo=repo, website='https://paperclip-xbt.xyz', support=repo+'/issues',
-        icon=repo.replace('github.com','raw.githubusercontent.com')+'/main/images/datum/theme/mark.svg',
+        icon=repo.replace('github.com','raw.githubusercontent.com')+'/main/paperclip-datum/icon.png',
         gallery=[], releaseNotes='Redesigned Status with authenticated Paperclip payout links. Dashed lines bridge missing samples and red marks show zero hashrate. Mining settings are unchanged.')
     def dump(name, data):
         (app/name).write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=110))

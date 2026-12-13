@@ -14,7 +14,7 @@ dependencies:
 repo: https://github.com/connorslab/paperclip-umbrel-app-store
 support: https://github.com/connorslab/paperclip-umbrel-app-store/issues
 port: 21002
-icon: https://raw.githubusercontent.com/connorslab/paperclip-umbrel-app-store/main/images/datum/theme/mark.svg
+icon: https://raw.githubusercontent.com/connorslab/paperclip-umbrel-app-store/main/paperclip-datum/icon.png
 gallery: []
 path: ''
 defaultUsername: admin

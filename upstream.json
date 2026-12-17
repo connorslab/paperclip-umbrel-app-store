@@ -8,7 +8,7 @@
   "datum": {"sources": "images/datum/pins.json"},
   "basicswap": {
     "repository": "https://github.com/connorslab/basicswap",
-    "commit": "15039530fec8203fe8aa884dc897d7cf8669babd",
+    "commit": "ac8b39d1cf7ad668006961eaf45322737b44b3a2",
     "runtime_repository": "https://github.com/connorslab/basicswap-docker",
     "umbrel_hotfix_source": "images/basicswap",
     "particl": "27.2.7.2",

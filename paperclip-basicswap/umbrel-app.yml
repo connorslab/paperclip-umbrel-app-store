@@ -3,7 +3,7 @@ id: paperclip-basicswap
 name: BasicSwap
 tagline: Trade XBT across five atomic swap markets
 category: bitcoin
-version: "0.1.0-beta.47"
+version: "0.1.0-beta.48"
 port: 38182
 description: |-
   Trade Bitcoin Blake2b (XBT) with Bitcoin (BTC), Monero (XMR), Litecoin (LTC), ETH or USDC on Arc using atomic swaps. Browse and publish offers over Nostr. Your encrypted wallets and swap history stay on your Umbrel.
@@ -23,4 +23,4 @@ path: ""
 defaultUsername: ""
 deterministicPassword: true
 releaseNotes: >-
-  The order book now retries missing XBT prices automatically when other quotes arrive first. The card shows N/A while waiting for a price. Finish active swaps and back up before updating.
+  BasicSwap 0.19.7 improves Nostr bid delivery, lock checks, refunds and Electrum failover. New AMM offers default to four hours where supported. Includes Monero wallet RPC 0.18.5.5. Finish active swaps and back up before updating.

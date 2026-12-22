@@ -8,11 +8,11 @@
   "datum": {"sources": "images/datum/pins.json"},
   "basicswap": {
     "repository": "https://github.com/connorslab/basicswap",
-    "commit": "39b4844c845f48e36c15808244a290e561ae74a2",
+    "commit": "181fdd547b1192f4080034f65bdf853150cca2ab",
     "runtime_repository": "https://github.com/connorslab/basicswap-docker",
     "umbrel_hotfix_source": "images/basicswap",
     "particl": "27.2.7.2",
-    "monero": "0.18.5.4"
+    "monero": "0.18.5.5"
   },
   "resolved": "2026-09-30"
 }

@@ -42,3 +42,11 @@ For a planned migration, withdraw open offers and finish active swaps. Stop Basi
 The package now uses coin ID 22 for XBT. Before upgrading from ID 23, finish or recover pending XBT swaps and revoke your open XBT offers or let them expire. Make a full service-volume backup. The first startup identifies the old wallet from local records, saves a verified SQLite snapshot beside the database, and keeps the same XBT receive addresses. Create fresh offers once both peers have updated. Public offers from the previous ID cannot identify their chain reliably.
 
 The encrypted recovery download and the terminal recovery screen include the original XBT wallet derivation index for upgraded wallets. Record it with the recovery phrase. A full volume restore preserves it automatically. To recover from words alone, use the original package for that wallet or derive the original BasicSwap wallet root at `44445555h/1h/<saved index>/1` from the Particl master account. Returning to an older release requires the complete pre-update backup.
+
+## Additional XBT markets
+
+On direct connections, BCH, DOGE, DASH, FIRO and PIVX use lightweight public indexes and sign locally. Each trades with XBT in either direction. Use standard transparent deposits. FIRO Spark, mining rewards and staking rewards are unsupported in these wallets. No extra blockchain download is needed.
+
+Public services can associate address or script lookups with your IP. Two sources must agree before spending. Under **Settings → Coins → Backup RPC nodes**, you can add a read-only node to verify a payment if one public source is unavailable. At least one public index must still work. RPC credentials are stored in the service data and may be included in backups. Use a dedicated read-only login.
+
+Keep a full service backup, including the internal wallet, address counters and active swap records. Finish swaps before switching network modes. These five wallets require direct access and do not operate over Tor.

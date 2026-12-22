@@ -1,12 +1,14 @@
 manifestVersion: 1
 id: paperclip-basicswap
 name: BasicSwap
-tagline: Trade XBT across five atomic swap markets
+tagline: Trade XBT with locally signed atomic swaps
 category: bitcoin
-version: "0.1.0-beta.49"
+version: "0.1.0-beta.50"
 port: 38182
 description: |-
   Trade Bitcoin Blake2b (XBT) with Bitcoin (BTC), Monero (XMR), Litecoin (LTC), ETH or USDC on Arc using atomic swaps. Browse and publish offers over Nostr. Your encrypted wallets and swap history stay on your Umbrel.
+
+  Direct connections add transparent BCH, DOGE, DASH, FIRO and PIVX wallets for XBT swaps. Public indexers can see wallet lookups. Keys stay on your Umbrel.
 
   This beta requires an Intel or AMD x86-64 Umbrel. BTC and XBT each support public Electrum, local Fulcrum or Electrs, and local node RPC. LTC uses Electrum. ETH and USDC use their respective network RPCs. A local Monero wallet connects to a remote HTTPS daemon. The internal Particl wallet stays offline.
 
@@ -23,4 +25,4 @@ path: ""
 defaultUsername: ""
 deterministicPassword: true
 releaseNotes: >-
-  Fix XBT Electrum header sync and 24-hour price changes. XBT now follows BasicSwap pair rules. Particl stays offline. Back up and finish active swaps before updating.
+  Adds BCH, DOGE, DASH, FIRO and PIVX wallets for XBT swaps with local signing on direct connections. Retries the initial XBT balance scan. Finish active swaps and back up before updating.
